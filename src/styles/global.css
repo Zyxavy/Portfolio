@@ -204,3 +204,13 @@ ul {
 	border-color: var(--ink-soft);
 	color: var(--ink-soft);
 }
+
+/* Link lists get a 24px-plus hit area without changing the reading rhythm. */
+.source-links a,
+.evidence a,
+.contact a,
+.row h3 a,
+.site-footer a {
+	display: inline-block;
+	padding-block: 0.25rem;
+}

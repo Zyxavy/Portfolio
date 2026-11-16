@@ -78,7 +78,7 @@ export const records: Record[] = [
 			'Verified-only gate: the build fails unless a guide has a source, edition, verifier, and verification date.',
 			'English and Filipino routes, with Pagefind search.',
 			'CI with unit, e2e, accessibility and Lighthouse checks, a dependency audit, and auto-rollback.',
-			'Template repo with `pnpm init:lgu`, so other LGUs can adopt it.',
+			'Template repo with pnpm init:lgu, so other LGUs can adopt it.',
 			'Listed in the BetterLGU directory (PR #359, merged).',
 		],
 		links: [
