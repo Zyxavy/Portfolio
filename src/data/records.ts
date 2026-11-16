@@ -173,24 +173,10 @@ export const records: Record[] = [
 			{ label: 'Repository', href: 'https://github.com/Zyxavy/Paragon' },
 		],
 	},
-	{
-		id: 'healthfox',
-		no: '006',
-		name: 'Healthfox',
-		featured: true,
-		period: '2025–present',
-		role: 'Co-founder & CTO',
-		status: 'In development',
-		stack: ['Dart', 'Flutter', 'On-device AI'],
-		summary:
-			'A privacy-first, offline-first Flutter app: families log episodes, illnesses and medications, and records export to PDF for clinics.',
-		points: ['Owns all engineering decisions: data model, on-device AI integration, release strategy.'],
-		links: [],
-	},
 	// Ledger: compact table entries. Clones, forks and private repos are left out.
 	{
 		id: 'ruminarium',
-		no: '007',
+		no: '006',
 		name: 'Ruminarium',
 		featured: false,
 		period: '2024',
@@ -202,7 +188,7 @@ export const records: Record[] = [
 	},
 	{
 		id: 'ecommerce-capstone',
-		no: '008',
+		no: '007',
 		name: 'E-commerce Platform',
 		featured: false,
 		period: '2024',
@@ -214,7 +200,7 @@ export const records: Record[] = [
 	},
 	{
 		id: '2d-rpg',
-		no: '009',
+		no: '008',
 		name: '2D RPG',
 		featured: false,
 		period: '2024',
@@ -225,7 +211,7 @@ export const records: Record[] = [
 	},
 	{
 		id: 'shell-in-c',
-		no: '010',
+		no: '009',
 		name: 'Shell in C',
 		featured: false,
 		stack: ['C'],
@@ -235,7 +221,7 @@ export const records: Record[] = [
 	},
 	{
 		id: 'kilo-text-editor',
-		no: '011',
+		no: '010',
 		name: 'Kilo text editor',
 		featured: false,
 		stack: ['C'],
@@ -245,7 +231,7 @@ export const records: Record[] = [
 	},
 	{
 		id: 'c-image-processing',
-		no: '012',
+		no: '011',
 		name: 'C Image Processing',
 		featured: false,
 		stack: ['C'],
@@ -255,7 +241,7 @@ export const records: Record[] = [
 	},
 	{
 		id: 'python-ai-agent',
-		no: '013',
+		no: '012',
 		name: 'Python AI Agent',
 		featured: false,
 		stack: ['Python'],
@@ -265,7 +251,7 @@ export const records: Record[] = [
 	},
 	{
 		id: 'boolean-expression-evaluator',
-		no: '014',
+		no: '013',
 		name: 'Boolean Expression Evaluator',
 		featured: false,
 		stack: ['C'],
@@ -277,7 +263,7 @@ export const records: Record[] = [
 	},
 	{
 		id: 'game-of-life',
-		no: '015',
+		no: '014',
 		name: 'Game of Life',
 		featured: false,
 		stack: ['C++'],
@@ -287,7 +273,7 @@ export const records: Record[] = [
 	},
 	{
 		id: 'data-structures',
-		no: '016',
+		no: '015',
 		name: 'Data Structures',
 		featured: false,
 		stack: ['C++'],
@@ -297,7 +283,7 @@ export const records: Record[] = [
 	},
 	{
 		id: 'levolog-groundr',
-		no: '017',
+		no: '016',
 		name: 'LevoLog and Groundr',
 		featured: false,
 		stack: ['Flutter'],
@@ -310,7 +296,7 @@ export const records: Record[] = [
 	},
 	{
 		id: 'homelab-journey',
-		no: '018',
+		no: '017',
 		name: 'homelab-journey',
 		featured: false,
 		stack: [],
@@ -339,8 +325,8 @@ export const capabilities: Capability[] = [
 	},
 	{
 		area: 'ML and AI',
-		line: 'Selectory’s AI provider pool with fallback, Auloud’s Kokoro TTS, Paragon’s Workers AI, an agent built on a pre-trained LLM, and on-device AI in Healthfox.',
-		evidence: ['selectory', 'auloud', 'paragon', 'python-ai-agent', 'healthfox'],
+		line: 'Selectory’s AI provider pool with fallback, Auloud’s Kokoro TTS, Paragon’s Workers AI, and an agent built on a pre-trained LLM.',
+		evidence: ['selectory', 'auloud', 'paragon', 'python-ai-agent'],
 	},
 	{
 		area: 'Product and UX',
