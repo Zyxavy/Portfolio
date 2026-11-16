@@ -3,95 +3,313 @@ import type { Record } from '../data/records';
 
 interface Props {
 	record: Record;
+	/** Position in the drawer: sets which fifth-cut the folder tab sits at. */
+	index: number;
+	total: number;
 }
 
-const { record } = Astro.props;
+const { record, index, total } = Astro.props;
 const anchor = `record-${record.id}`;
+const lead = index === 0;
 ---
 
-<article class="record" id={anchor} aria-labelledby={`${anchor}-name`}>
-	<header class="record-head">
-		<p class="meta">
-			Record {record.no}{record.period ? ` · ${record.period}` : ''}
-		</p>
-		{record.status && <span class="stamp" data-status={record.status}>{record.status}</span>}
-	</header>
-	<h3 id={`${anchor}-name`}>{record.name}</h3>
-	{record.role && <p class="meta">{record.role}</p>}
-	<p class="summary">{record.summary}</p>
-	{
-		record.points.length > 0 && (
-			<ul class="points">
-				{record.points.map((point) => (
-					<li>{point}</li>
-				))}
-			</ul>
-		)
-	}
-	{record.stack.length > 0 && <p class="meta stack">{record.stack.join(' / ')}</p>}
-	<footer class="sources">
-		<p class="meta">Sources</p>
-		{
-			record.links.length > 0 ? (
-				<ul class="source-links">
-					{record.links.map((link) => (
-						<li>
-							<a href={link.href}>{link.label}</a>
-						</li>
-					))}
-				</ul>
-			) : (
-				<p class="meta">No public link.</p>
-			)
-		}
-	</footer>
+<article
+	class="folder"
+	id={anchor}
+	aria-labelledby={`${anchor}-name`}
+	data-lead={lead ? '' : undefined}
+	style={`--tab: ${index}; --tabs: ${Math.max(total - 1, 1)}`}
+>
+	<p class="tab meta" aria-hidden="true"><span>No.</span> {record.no}</p>
+	<div class="sheet">
+		<dl class="docket">
+			<div>
+				<dt class="meta">Record</dt>
+				<dd class="no">{record.no}</dd>
+			</div>
+			{
+				record.period && (
+					<div>
+						<dt class="meta">Filed</dt>
+						<dd class="meta">{record.period}</dd>
+					</div>
+				)
+			}
+			{
+				record.role && (
+					<div>
+						<dt class="meta">Role</dt>
+						<dd class="meta">{record.role}</dd>
+					</div>
+				)
+			}
+			{
+				record.stack.length > 0 && (
+					<div>
+						<dt class="meta">Filed under</dt>
+						<dd class="meta">{record.stack.join(' / ')}</dd>
+					</div>
+				)
+			}
+			<div class="sources">
+				<dt class="meta">Sources</dt>
+				<dd>
+					{
+						record.links.length > 0 ? (
+							<ul class="source-links">
+								{record.links.map((link) => (
+									<li>
+										<a href={link.href}>{link.label}</a>
+									</li>
+								))}
+							</ul>
+						) : (
+							<span class="meta">No public link.</span>
+						)
+					}
+				</dd>
+			</div>
+		</dl>
+		<div class="body">
+			<div class="title-row">
+				<h3 id={`${anchor}-name`}>{record.name}</h3>
+				{record.status && <span class="stamp" data-status={record.status}>{record.status}</span>}
+			</div>
+			<p class="summary">{record.summary}</p>
+			{
+				record.points.length > 0 && (
+					<ol class="clauses">
+						{record.points.map((point) => (
+							<li>{point}</li>
+						))}
+					</ol>
+				)
+			}
+		</div>
+	</div>
 </article>
 
 <style>
-	.record {
-		display: flex;
-		flex-direction: column;
-		gap: 0.75rem;
+	.folder {
+		--tab-w: 7.5rem;
+		position: relative;
+		padding-top: 2.1rem;
+		scroll-margin-top: 4.5rem;
 		min-width: 0;
-		padding-top: var(--space-2);
-		border-top: 1px solid var(--rule-strong);
-		scroll-margin-top: 1.5rem;
 	}
 
-	.record-head {
-		display: flex;
-		flex-wrap: wrap;
-		align-items: center;
-		justify-content: space-between;
-		gap: 0.5rem;
+	/* Fifth-cut folder tab: each record's tab sits one position further along the drawer. */
+	.tab {
+		position: absolute;
+		top: 0;
+		left: calc(var(--tab) * (100% - var(--tab-w)) / var(--tabs));
+		width: var(--tab-w);
+		height: 2.35rem;
+		margin: 0;
+		padding: 0.45rem 0.85rem 0;
+		background: var(--manila);
+		color: var(--on-manila);
+		border-radius: 0.5rem 0.5rem 0 0;
+		font-size: 0.8rem;
+		font-weight: 600;
+		transition: background-color 250ms var(--ease-out), translate 300ms var(--ease-out);
 	}
 
-	.summary {
-		font-size: 1.0625rem;
+	.tab span {
+		font-weight: 400;
+		opacity: 0.75;
 	}
 
-	.points li {
-		padding-block: 0.4rem;
-		border-top: 1px solid var(--rule);
-		max-width: 68ch;
+	.sheet {
+		position: relative;
+		display: grid;
+		gap: var(--space-3);
+		padding: var(--space-3) clamp(1rem, 3vw, 2.25rem) clamp(1.5rem, 3vw, 2.25rem);
+		background: var(--sheet);
+		border-top: 0.5rem solid var(--manila);
+		box-shadow: var(--shadow);
+		transition: box-shadow 300ms var(--ease-out), translate 300ms var(--ease-out);
 	}
 
-	.stack {
+	.folder:hover .sheet,
+	.folder:focus-within .sheet {
+		box-shadow: var(--shadow-lift);
+		translate: 0 -3px;
+	}
+
+	.folder:hover .tab,
+	.folder:focus-within .tab {
+		background: var(--manila-deep);
+		translate: 0 -5px;
+	}
+
+	.docket {
+		display: grid;
+		grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+		gap: 0.75rem 1.25rem;
+		margin: 0;
+		align-content: start;
+	}
+
+	.docket > div {
+		display: grid;
+		gap: 0.15rem;
+		min-width: 0;
+	}
+
+	.docket dd {
+		margin: 0;
+		color: var(--ink);
 		overflow-wrap: anywhere;
 	}
 
+	.docket dd.no {
+		font-family: var(--font-mono);
+		font-size: 1.6rem;
+		font-weight: 700;
+		font-stretch: 75%;
+		line-height: 1;
+		font-variant-numeric: tabular-nums slashed-zero;
+	}
+
 	.sources {
+		grid-column: 1 / -1;
+	}
+
+	.title-row {
 		display: flex;
-		flex-direction: column;
-		gap: 0.25rem;
-		margin-top: auto;
+		flex-wrap: wrap;
+		align-items: flex-start;
+		justify-content: space-between;
+		gap: 0.75rem 1.25rem;
+	}
+
+	h3 {
+		font-size: clamp(1.9rem, 4vw, 3rem);
+		font-stretch: 72%;
+		font-weight: 850;
+		line-height: 0.95;
+		max-width: 16ch;
+	}
+
+	[data-lead] h3 {
+		font-size: clamp(2.6rem, 7vw, 5.5rem);
+	}
+
+	.summary {
+		margin-top: var(--space-2);
+		font-size: clamp(1.1rem, 1.6vw, 1.3rem);
+		line-height: 1.4;
+		max-width: 46ch;
+	}
+
+	.clauses {
+		counter-reset: clause;
+		margin-top: var(--space-3);
+		display: grid;
+	}
+
+	.clauses li {
+		counter-increment: clause;
+		display: grid;
+		grid-template-columns: 2.25rem minmax(0, 1fr);
+		padding-block: 0.55rem;
+		border-top: 1px solid var(--rule);
+		max-width: 72ch;
+	}
+
+	.clauses li::before {
+		content: '(' counter(clause, lower-alpha) ')';
+		font-family: var(--font-mono);
+		font-size: 0.75rem;
+		font-stretch: 85%;
+		color: var(--ink-soft);
+		padding-top: 0.2rem;
 	}
 
 	.source-links {
 		display: flex;
 		flex-wrap: wrap;
-		gap: 0.25rem 1.25rem;
+		gap: 0 1.25rem;
 		font-family: var(--font-mono);
-		font-size: 0.875rem;
+		font-size: 0.8rem;
+		font-stretch: 85%;
+	}
+
+	.source-links a::after {
+		content: ' \2197';
+	}
+
+	/* Phones: the record's name leads; the docket follows the clauses. */
+	@media (max-width: 59.99rem) {
+		.docket {
+			order: 1;
+			padding-top: var(--space-2);
+			border-top: 2px solid var(--ink);
+		}
+	}
+
+	.stamp {
+		font-size: 0.95rem;
+	}
+
+	@media (min-width: 60rem) {
+		.folder {
+			--tab-w: 9rem;
+		}
+
+		.sheet {
+			grid-template-columns: 14rem minmax(0, 1fr);
+			gap: var(--space-4);
+		}
+
+		.docket {
+			grid-template-columns: 1fr;
+			padding-right: var(--space-3);
+			border-right: 1px solid var(--rule);
+		}
+
+		[data-lead] .body {
+			display: grid;
+			grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+			column-gap: var(--space-4);
+			align-items: start;
+		}
+
+		[data-lead] .title-row {
+			grid-column: 1 / -1;
+		}
+
+		[data-lead] .clauses {
+			margin-top: var(--space-2);
+		}
+	}
+
+	/* The stamp inks onto the sheet as the folder scrolls into view. */
+	@media (prefers-reduced-motion: no-preference) {
+		@supports (animation-timeline: view()) {
+			.stamp {
+				animation: ink-stamp linear both;
+				animation-timeline: view();
+				animation-range: entry 60% cover 30%;
+			}
+		}
+	}
+
+	@keyframes ink-stamp {
+		0% {
+			opacity: 0;
+			scale: 1.9;
+			filter: blur(3px);
+		}
+		55% {
+			opacity: 1;
+			scale: 0.94;
+			filter: blur(0);
+		}
+		100% {
+			opacity: 1;
+			scale: 1;
+		}
 	}
 </style>

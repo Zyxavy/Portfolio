@@ -8,14 +8,14 @@ interface Props {
 const { records } = Astro.props;
 ---
 
-<div class="ledger">
+<div class="register">
 	<table>
-		<caption>Further records</caption>
+		<caption class="visually-hidden">Register of further records</caption>
 		<thead>
 			<tr>
 				<th scope="col">No.</th>
-				<th scope="col">Record</th>
-				<th scope="col">Stack</th>
+				<th scope="col">Entry</th>
+				<th scope="col">Filed under</th>
 				<th scope="col">Sources</th>
 			</tr>
 		</thead>
@@ -23,13 +23,14 @@ const { records } = Astro.props;
 			{
 				records.map((record) => (
 					<tr id={`record-${record.id}`}>
-						<td class="meta" data-label="No.">{record.no}</td>
-						<th scope="row" class="name">
-							{record.name}
+						<td class="no" data-label="No.">{record.no}</td>
+						<th scope="row" class="entry">
+							<span class="name">{record.name}</span>
+							{record.period && <span class="meta period">{record.period}</span>}
 							{record.summary && <span class="summary">{record.summary}</span>}
 						</th>
-						<td class="meta" data-label="Stack">
-							{record.stack.length > 0 ? record.stack.join(' / ') : '-'}
+						<td class="meta" data-label="Filed under">
+							{record.stack.length > 0 ? record.stack.join(' / ') : 'Not listed'}
 						</td>
 						<td data-label="Sources">
 							{record.links.length > 0 ? (
@@ -52,8 +53,9 @@ const { records } = Astro.props;
 </div>
 
 <style>
-	.ledger {
-		overflow-x: auto;
+	.register {
+		background: var(--sheet);
+		box-shadow: var(--shadow);
 	}
 
 	table {
@@ -61,57 +63,120 @@ const { records } = Astro.props;
 		border-collapse: collapse;
 	}
 
-	caption {
-		text-align: left;
-		font-family: var(--font-mono);
-		font-size: 0.8125rem;
-		color: var(--ink-soft);
-		padding-bottom: 0.5rem;
-	}
-
 	thead th {
-		font-family: var(--font-mono);
-		font-size: 0.75rem;
-		font-weight: 500;
-		letter-spacing: 0.06em;
+		background: var(--ink);
+		color: var(--paper);
+		font-size: 0.72rem;
+		font-weight: 700;
+		font-stretch: 125%;
+		letter-spacing: 0.14em;
 		text-transform: uppercase;
-		color: var(--ink-soft);
 		text-align: left;
-		padding: 0.5rem 0.75rem 0.5rem 0;
-		border-bottom: 1px solid var(--rule-strong);
+		padding: 0.7rem 1rem;
 	}
 
 	tbody tr {
-		border-bottom: 1px solid var(--rule);
-		scroll-margin-top: 1.5rem;
+		position: relative;
+		scroll-margin-top: 4.5rem;
+		transition: background-color 200ms var(--ease-out);
+	}
+
+	/* Row rule: each one is ruled across as the row scrolls into view. */
+	tbody tr::after {
+		content: '';
+		position: absolute;
+		left: 0;
+		right: 0;
+		bottom: 0;
+		height: 1px;
+		background: var(--rule);
+		transform-origin: left center;
+	}
+
+	/* Reading ruler: hovering a row lays a manila guide under it. */
+	tbody tr:hover,
+	tbody tr:focus-within,
+	tbody tr:target {
+		background: color-mix(in oklch, var(--manila) 55%, transparent);
 	}
 
 	td,
 	th {
-		padding: 0.75rem 0.75rem 0.75rem 0;
+		padding: 0.95rem 1rem;
 		vertical-align: top;
 		text-align: left;
 	}
 
-	th.name {
-		font-weight: 600;
-		font-stretch: 92%;
+	td.no {
+		width: 5rem;
+		font-family: var(--font-mono);
+		font-size: 1.15rem;
+		font-weight: 700;
+		font-stretch: 75%;
+		font-variant-numeric: tabular-nums slashed-zero;
+		color: var(--ink-soft);
+		border-right: 2px solid var(--card-margin);
+	}
+
+	.entry {
+		font-weight: 400;
+	}
+
+	.name {
+		font-size: 1.3rem;
+		font-weight: 800;
+		font-stretch: 78%;
+		line-height: 1.1;
+		margin-right: 0.6rem;
+	}
+
+	.period {
+		white-space: nowrap;
 	}
 
 	.summary {
 		display: block;
-		font-weight: 400;
-		font-stretch: 100%;
+		margin-top: 0.3rem;
 		color: var(--ink-soft);
-		font-size: 0.9375rem;
+		font-size: 0.95rem;
+		max-width: 60ch;
+	}
+
+	td.meta {
+		width: 13rem;
 	}
 
 	.source-links {
 		display: flex;
-		flex-wrap: wrap;
-		gap: 0.25rem 1rem;
+		flex-direction: column;
 		font-family: var(--font-mono);
-		font-size: 0.875rem;
+		font-size: 0.8rem;
+		font-stretch: 85%;
+	}
+
+	.source-links a {
+		display: inline-block;
+		padding-block: 0.2rem;
+	}
+
+	.source-links a::after {
+		content: ' \2197';
+	}
+
+	@media (prefers-reduced-motion: no-preference) {
+		@supports (animation-timeline: view()) {
+			tbody tr::after {
+				animation: rule-row linear both;
+				animation-timeline: view();
+				animation-range: entry 0% cover 40%;
+			}
+		}
+	}
+
+	@keyframes rule-row {
+		from {
+			transform: scaleX(0);
+		}
 	}
 
 	@media (max-width: 47.99rem) {
@@ -129,15 +194,15 @@ const { records } = Astro.props;
 			width: 1px;
 			height: 1px;
 			overflow: hidden;
-			clip: rect(0 0 0 0);
+			clip-path: inset(50%);
 			white-space: nowrap;
 		}
 
 		tr {
 			display: grid;
-			grid-template-columns: 3.25rem minmax(0, 1fr);
-			gap: 0.25rem 0.75rem;
-			padding-block: 0.75rem;
+			grid-template-columns: 3.5rem minmax(0, 1fr);
+			gap: 0.35rem 0.85rem;
+			padding: 0.9rem 0.85rem 0.9rem 0;
 		}
 
 		td,
@@ -145,25 +210,34 @@ const { records } = Astro.props;
 			padding: 0;
 		}
 
-		td[data-label]::before {
+		td.no {
+			grid-row: span 3;
+			width: auto;
+			padding-left: 0.6rem;
+		}
+
+		td.meta {
+			width: auto;
+		}
+
+		td[data-label]:not(.no)::before {
 			content: attr(data-label);
 			display: block;
 			font-family: var(--font-mono);
-			font-size: 0.75rem;
+			font-size: 0.68rem;
+			font-stretch: 85%;
 			color: var(--ink-soft);
 		}
 
-		td[data-label='No.']::before {
-			display: none;
-		}
-
-		td[data-label='No.'] {
-			grid-row: span 3;
-		}
-
-		td[data-label='Stack'],
+		td[data-label='Filed under'],
 		td[data-label='Sources'] {
 			grid-column: 2;
+		}
+
+		.source-links {
+			flex-direction: row;
+			flex-wrap: wrap;
+			gap: 0 1rem;
 		}
 	}
 </style>
