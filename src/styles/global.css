@@ -1,0 +1,177 @@
+/*
+ * Public Record: paper and ink, one registry-blue accent, a mono layer for
+ * record metadata. Colour tokens are defined once on :root and redefined for
+ * dark mode. Components add their own scoped styles in their .astro files.
+ */
+@import '@fontsource-variable/archivo/wdth.css';
+
+:root {
+	color-scheme: light dark;
+
+	--paper: oklch(0.965 0.004 250);
+	--ink: oklch(0.2 0.012 262);
+	--ink-soft: oklch(0.42 0.015 262);
+	--rule: oklch(0.8 0.008 262);
+	--rule-strong: oklch(0.3 0.012 262);
+	--tint: oklch(0.92 0.01 262);
+	--accent: oklch(0.38 0.15 264);
+	--accent-ink: oklch(0.985 0.005 250);
+
+	--font-display: 'Archivo Variable', 'Helvetica Neue', Arial, sans-serif;
+	--font-mono: ui-monospace, 'SFMono-Regular', Menlo, Consolas, 'Liberation Mono', monospace;
+
+	--gutter: 16px;
+	--max: 1180px;
+	--space-1: 0.5rem;
+	--space-2: 1rem;
+	--space-3: 1.5rem;
+	--space-4: 2.5rem;
+	--space-5: 4rem;
+	--space-6: 6rem;
+}
+
+@media (prefers-color-scheme: dark) {
+	:root {
+		--paper: oklch(0.19 0.01 262);
+		--ink: oklch(0.94 0.005 250);
+		--ink-soft: oklch(0.74 0.01 262);
+		--rule: oklch(0.36 0.01 262);
+		--rule-strong: oklch(0.82 0.008 262);
+		--tint: oklch(0.24 0.012 262);
+		--accent: oklch(0.74 0.12 262);
+		--accent-ink: oklch(0.19 0.01 262);
+	}
+}
+
+@media (min-width: 48rem) {
+	:root {
+		--gutter: 40px;
+	}
+}
+
+*,
+*::before,
+*::after {
+	box-sizing: border-box;
+}
+
+html {
+	-webkit-text-size-adjust: 100%;
+	scrollbar-color: var(--rule-strong) var(--paper);
+	scroll-padding-top: 1.5rem;
+}
+
+body {
+	margin: 0;
+	background: var(--paper);
+	color: var(--ink);
+	font-family: var(--font-display);
+	font-size: 1.0625rem;
+	font-stretch: 100%;
+	line-height: 1.55;
+	text-rendering: optimizeLegibility;
+	caret-color: var(--accent);
+	min-height: 100vh;
+	overflow-wrap: break-word;
+}
+
+::selection {
+	background: var(--accent);
+	color: var(--accent-ink);
+}
+
+:focus-visible {
+	outline: 2px solid var(--accent);
+	outline-offset: 3px;
+}
+
+h1,
+h2,
+h3 {
+	margin: 0;
+	font-weight: 800;
+	font-stretch: 86%;
+	letter-spacing: -0.02em;
+	line-height: 1.02;
+	text-wrap: balance;
+}
+
+h1 {
+	font-size: clamp(2.6rem, 8.5vw, 6rem);
+}
+
+h2 {
+	font-size: clamp(1.9rem, 4.6vw, 3rem);
+}
+
+h3 {
+	font-size: clamp(1.25rem, 2.4vw, 1.6rem);
+	font-stretch: 92%;
+	letter-spacing: -0.01em;
+}
+
+p {
+	margin: 0;
+	max-width: 68ch;
+	text-wrap: pretty;
+}
+
+a {
+	color: var(--accent);
+	text-decoration-thickness: 1px;
+	text-underline-offset: 0.2em;
+}
+
+a:hover {
+	text-decoration-thickness: 2px;
+}
+
+ul {
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+/* Mono layer: record numbers, dates, status, and links to sources. */
+.meta {
+	font-family: var(--font-mono);
+	font-size: 0.8125rem;
+	letter-spacing: 0.02em;
+	color: var(--ink-soft);
+	font-variant-numeric: tabular-nums;
+}
+
+.wrap {
+	width: 100%;
+	max-width: var(--max);
+	margin-inline: auto;
+	padding-inline: var(--gutter);
+}
+
+.skip-link {
+	position: absolute;
+	left: var(--gutter);
+	top: 0.75rem;
+	transform: translateY(-200%);
+	background: var(--ink);
+	color: var(--paper);
+	padding: 0.5rem 0.875rem;
+	font-weight: 700;
+	text-decoration: none;
+	z-index: 10;
+}
+
+.skip-link:focus {
+	transform: translateY(0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+	*,
+	*::before,
+	*::after {
+		animation-duration: 0.01ms !important;
+		animation-iteration-count: 1 !important;
+		transition-duration: 0.01ms !important;
+		scroll-behavior: auto !important;
+	}
+}
