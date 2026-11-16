@@ -7,7 +7,7 @@ import { fileURLToPath } from 'node:url';
 const root = fileURLToPath(new URL('..', import.meta.url));
 const dist = join(root, 'dist');
 const base = '/Portfolio/';
-const banned = [/₱/, /co-authored/i, /todo/i, /tbd/i, /—|&mdash;|&#8212;/];
+const banned = [/₱/, /co-authored/i, /todo/i, /tbd/i, /\u2014|&mdash;|&#8212;/];
 const attr = /\b(?:href|src)\s*=\s*["']([^"']*)["']/gi;
 
 function htmlFiles(dir) {
