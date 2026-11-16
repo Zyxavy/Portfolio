@@ -5,6 +5,7 @@ import RecordCard from '../components/RecordCard.astro';
 import RecordTable from '../components/RecordTable.astro';
 import {
 	capabilities,
+	education,
 	involvement,
 	now,
 	profile,
@@ -113,6 +114,10 @@ const evidenceOf = (item: Capability) =>
 							<p>{item.detail}</p>
 						</li>
 					))}
+					<li class="row">
+						<h3>Education</h3>
+						<p>{education.title}. {education.detail}</p>
+					</li>
 				</ul>
 			</Section>
 		</main>

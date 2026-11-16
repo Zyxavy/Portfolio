@@ -1,6 +1,6 @@
 // All site content lives here. Only facts from the approved spec belong in this file.
 
-export type Status = 'Live' | 'In development' | 'Archived';
+export type Status = 'Live' | 'Released' | 'In development' | 'Archived';
 
 export interface Link {
 	label: string;
@@ -112,24 +112,25 @@ export const records: Record[] = [
 		name: 'Selectory.uk',
 		featured: true,
 		period: 'Aug 2024–present',
-		role: 'Founder and solo developer',
+		role: 'Founder & solo developer',
 		status: 'Live',
 		stack: [
+			'Next.js',
+			'FastAPI',
 			'Playwright',
-			'Cloud Run',
-			'Cloud Tasks',
+			'GCP',
+			'Cloudflare',
+			'Supabase',
 			'Redis',
-			'Cloudflare Workers',
-			'OpenNext',
-			'PayMongo',
-			'Sentry',
 		],
-		summary: 'Live with paying users.',
+		summary: 'Built and launched a revenue-generating SaaS solo. Live, with paying users.',
 		points: [
-			'Playwright on Cloud Run, with Cloud Tasks and Redis.',
-			'AI provider pool (Groq, Gemini, Nvidia, OpenRouter) with fallback and cooldowns.',
-			'PayMongo QRPH payments with an atomic credit ledger.',
-			'Cloudflare Workers via OpenNext, with Sentry.',
+			'Playwright (Chromium) in a dedicated GCP Cloud Run worker.',
+			'Async orchestration with Google Cloud Tasks and Redis.',
+			'AI provider pool across Groq, Google Gemini, Nvidia, and OpenRouter, with fallback logic and per-provider cooldowns.',
+			'Payments via PayMongo QRPH with an atomic credit ledger (RPC-level reservation and settlement) to prevent double-spending.',
+			'Frontend on Cloudflare Workers (OpenNext); backend on GCP Cloud Run.',
+			'Sentry observability, structured logging, and Redis telemetry.',
 		],
 		links: [{ label: 'Live site', href: 'https://selectory.uk' }],
 	},
@@ -139,7 +140,7 @@ export const records: Record[] = [
 		name: 'Auloud',
 		featured: true,
 		period: '2026',
-		status: 'Live',
+		status: 'Released',
 		stack: ['Kokoro TTS', 'Kotlin', 'Media3'],
 		summary:
 			'Turns EPUB and PDF books into multi-voice audiobooks entirely on the user’s own hardware.',
@@ -157,10 +158,16 @@ export const records: Record[] = [
 		name: 'Paragon',
 		featured: true,
 		period: '2024–present',
+		role: 'Solo developer',
 		status: 'Live',
-		stack: ['Hono', 'Cloudflare Workers AI'],
-		summary: 'Build, track, and review personal systems.',
-		points: ['Backend API built on Hono.', 'Uses Workers AI.'],
+		stack: ['SvelteKit', 'Hono', 'Cloudflare D1/R2/Queues', 'MongoDB', 'Better Auth'],
+		summary:
+			'A full-stack SvelteKit and Hono app deployed entirely on Cloudflare (Workers, D1, R2, Cron Triggers, Queues, Workers AI).',
+		points: [
+			'AI-assisted system creation via DeepSeek R1 Distill.',
+			'MongoDB Atlas for journal entries.',
+			'Better Auth for self-hosted email and password auth on D1.',
+		],
 		links: [
 			{ label: 'Live site', href: 'https://paragons.pages.dev' },
 			{ label: 'Repository', href: 'https://github.com/Zyxavy/Paragon' },
@@ -172,11 +179,12 @@ export const records: Record[] = [
 		name: 'Healthfox',
 		featured: true,
 		period: '2025–present',
-		role: 'Co-founder and CTO',
+		role: 'Co-founder & CTO',
 		status: 'In development',
-		stack: ['On-device AI'],
-		summary: 'In development.',
-		points: ['Includes on-device AI.'],
+		stack: ['Dart', 'Flutter', 'On-device AI'],
+		summary:
+			'A privacy-first, offline-first Flutter app: families log episodes, illnesses and medications, and records export to PDF for clinics.',
+		points: ['Owns all engineering decisions: data model, on-device AI integration, release strategy.'],
 		links: [],
 	},
 	// Ledger: compact table entries. Clones, forks and private repos are left out.
@@ -185,18 +193,22 @@ export const records: Record[] = [
 		no: '007',
 		name: 'Ruminarium',
 		featured: false,
-		stack: ['React', 'Vite', 'FastAPI', 'Postgres', 'Docker'],
-		summary: 'A private web journal for your deep thoughts.',
+		period: '2024',
+		stack: ['React', 'Vite', 'FastAPI', 'PostgreSQL', 'Docker', 'Nginx'],
+		summary:
+			'A full-stack journaling app with AI-assisted writing, containerised with Docker Compose behind Nginx. FastAPI and SQLAlchemy, PostgreSQL native full-text search, JWT and Argon2 auth.',
 		points: [],
 		links: [{ label: 'Repository', href: 'https://github.com/Zyxavy/Ruminarium' }],
 	},
 	{
 		id: 'ecommerce-capstone',
 		no: '008',
-		name: 'E-commerce capstone',
+		name: 'E-commerce Platform',
 		featured: false,
+		period: '2024',
 		stack: [],
-		summary: 'Capstone project with a 5-developer team.',
+		summary:
+			'Collaborative final output by a 5-developer team. Contributed to architecture decisions, feature development, and code review.',
 		points: [],
 		links: [],
 	},
@@ -205,8 +217,9 @@ export const records: Record[] = [
 		no: '009',
 		name: '2D RPG',
 		featured: false,
+		period: '2024',
 		stack: ['C', 'Raylib'],
-		summary: 'A basic 2D game developed using Raylib.',
+		summary: 'A 2D RPG built in C with Raylib and no engine: game loop, rendering pipeline, and input handling at the systems level.',
 		points: [],
 		links: [{ label: 'Repository', href: 'https://github.com/Zyxavy/2D-RPG_GAME' }],
 	},
@@ -301,7 +314,8 @@ export const records: Record[] = [
 		name: 'homelab-journey',
 		featured: false,
 		stack: [],
-		summary: 'My experience on homelabbing.',
+		summary:
+			'A home server built from old PC hardware, running Linux, Docker containers, Pi-hole, and Jellyfin.',
 		points: [],
 		links: [{ label: 'Repository', href: 'https://github.com/Zyxavy/homelab-journey' }],
 	},
@@ -310,12 +324,12 @@ export const records: Record[] = [
 export const capabilities: Capability[] = [
 	{
 		area: 'Frontend',
-		line: 'Production web front ends in Astro and TypeScript, including English and Filipino routes on BetterPalo.',
+		line: 'Web front ends in Astro (BetterPalo, with English and Filipino routes), SvelteKit (Paragon), and Next.js (Selectory).',
 		evidence: ['betterpalo', 'paragon', 'selectory'],
 	},
 	{
 		area: 'Backend and APIs',
-		line: 'Backend APIs in FastAPI (Ruminarium) and Hono (Paragon), plus queued jobs with Cloud Tasks and Redis on Selectory.',
+		line: 'Backend APIs in FastAPI (Selectory, Ruminarium) and Hono (Paragon), plus async jobs with Cloud Tasks and Redis on Selectory.',
 		evidence: ['selectory', 'ruminarium', 'paragon'],
 	},
 	{
@@ -325,8 +339,8 @@ export const capabilities: Capability[] = [
 	},
 	{
 		area: 'ML and AI',
-		line: 'Selectory’s AI provider pool with fallback, Auloud’s Kokoro TTS, and Paragon’s Workers AI.',
-		evidence: ['selectory', 'auloud', 'paragon'],
+		line: 'Selectory’s AI provider pool with fallback, Auloud’s Kokoro TTS, Paragon’s Workers AI, an agent built on a pre-trained LLM, and on-device AI in Healthfox.',
+		evidence: ['selectory', 'auloud', 'paragon', 'python-ai-agent', 'healthfox'],
 	},
 	{
 		area: 'Product and UX',
@@ -340,7 +354,7 @@ export const capabilities: Capability[] = [
 	},
 	{
 		area: 'DevOps',
-		line: 'CI with auto-rollback on BetterPalo, GCP and Cloudflare deployments on Selectory, and a homelab.',
+		line: 'CI with auto-rollback on BetterPalo, GCP and Cloudflare deployments on Selectory, and a home server running Docker.',
 		evidence: ['betterpalo', 'selectory', 'homelab-journey'],
 	},
 	{
@@ -350,7 +364,7 @@ export const capabilities: Capability[] = [
 	},
 	{
 		area: 'Project coordination',
-		line: 'BetterPalo maintainer team of 5, a 5-developer capstone team, and client discovery for EatSeeTira.',
+		line: 'BetterPalo maintainer team of 5, the 5-developer E-commerce Platform team, and client discovery for EatSeeTira.',
 		evidence: ['betterpalo', 'ecommerce-capstone', 'eatseetira'],
 	},
 ];
@@ -378,12 +392,26 @@ export const publicSector: Capability[] = [
 	},
 ];
 
+export const education: Experience = {
+	title: 'BS Computer Science, ACLC College of Tacloban, Leyte',
+	detail: 'Aug 2024–present (expected May 2028).',
+};
+
 export const involvement: Experience[] = [
-	{ title: 'ISCS', detail: 'Event coordination.' },
-	{ title: 'Cybersecurity', detail: 'Training.' },
+	{
+		title: 'ISCS (Integrated Society for Computer Studies), ACLC Tacloban',
+		detail:
+			'Member and Event Coordinator, 2024–present. Managed and coordinated school-wide events from planning through execution: logistics and leadership.',
+	},
+	{
+		title: 'Cybersecurity Workshop & Training',
+		detail:
+			'2024. Hands-on nmap, network scanning, and CTF challenges. Fulfilled requirements toward CompTIA Network+ certification.',
+	},
 	{
 		title: 'Homelab',
-		detail: 'Documented in homelab-journey.',
+		detail:
+			'A home server built from old PC hardware: Linux, Docker containers, Pi-hole, and Jellyfin. Documented in homelab-journey.',
 		href: '#record-homelab-journey',
 	},
 ];
