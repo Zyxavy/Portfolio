@@ -1,27 +1,48 @@
 /*
- * Public Record: paper and ink, one registry-blue accent, a mono layer for
- * record metadata. Colour tokens are defined once on :root and redefined for
- * dark mode. Components add their own scoped styles in their .astro files.
+ * Public Record: a registry docket. Bond-paper ground, a registry-blue ink
+ * field, manila folder stock, and rubber-stamp red for pending entries.
+ * Archivo carries the display voice at extreme widths; Martian Mono sets
+ * record numbers, dates and status. Tokens live on :root and are redefined
+ * for dark mode. Components add scoped styles in their .astro files.
  */
 @import '@fontsource-variable/archivo/wdth.css';
+@import '@fontsource-variable/martian-mono/wdth.css';
 
 :root {
 	color-scheme: light dark;
 
-	--paper: oklch(0.965 0.004 250);
-	--ink: oklch(0.2 0.012 262);
-	--ink-soft: oklch(0.42 0.015 262);
-	--rule: oklch(0.8 0.008 262);
-	--rule-strong: oklch(0.3 0.012 262);
-	--tint: oklch(0.92 0.01 262);
-	--accent: oklch(0.38 0.15 264);
-	--accent-ink: oklch(0.985 0.005 250);
+	--paper: oklch(0.968 0.005 250);
+	--sheet: oklch(0.993 0.002 250);
+	--ink: oklch(0.2 0.02 264);
+	--ink-soft: oklch(0.43 0.02 264);
+	--rule: oklch(0.83 0.01 262);
+	--rule-strong: oklch(0.24 0.02 264);
+	--link: oklch(0.38 0.16 264);
+
+	--blue: oklch(0.34 0.15 264);
+	--blue-deep: oklch(0.27 0.12 264);
+	--on-blue: oklch(0.975 0.008 250);
+	--on-blue-soft: oklch(0.84 0.05 262);
+	--on-blue-rule: oklch(0.5 0.11 264);
+
+	--manila: oklch(0.88 0.06 86);
+	--manila-deep: oklch(0.8 0.08 80);
+	--on-manila: oklch(0.27 0.05 70);
+	--card-line: oklch(0.8 0.05 240);
+	--card-margin: oklch(0.62 0.17 25);
+
+	--red: oklch(0.5 0.19 27);
+	--stamp-live: var(--blue);
+
+	--shadow: 0 1px 2px oklch(0.2 0.02 264 / 0.08), 0 8px 24px -12px oklch(0.2 0.02 264 / 0.25);
+	--shadow-lift: 0 2px 4px oklch(0.2 0.02 264 / 0.1), 0 18px 40px -16px oklch(0.2 0.02 264 / 0.35);
 
 	--font-display: 'Archivo Variable', 'Helvetica Neue', Arial, sans-serif;
-	--font-mono: ui-monospace, 'SFMono-Regular', Menlo, Consolas, 'Liberation Mono', monospace;
+	--font-mono: 'Martian Mono Variable', ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
 
+	--ease-out: cubic-bezier(0.16, 1, 0.3, 1);
 	--gutter: 16px;
-	--max: 1180px;
+	--max: 1360px;
 	--space-1: 0.5rem;
 	--space-2: 1rem;
 	--space-3: 1.5rem;
@@ -32,14 +53,31 @@
 
 @media (prefers-color-scheme: dark) {
 	:root {
-		--paper: oklch(0.19 0.01 262);
-		--ink: oklch(0.94 0.005 250);
-		--ink-soft: oklch(0.74 0.01 262);
-		--rule: oklch(0.36 0.01 262);
-		--rule-strong: oklch(0.82 0.008 262);
-		--tint: oklch(0.24 0.012 262);
-		--accent: oklch(0.74 0.12 262);
-		--accent-ink: oklch(0.19 0.01 262);
+		--paper: oklch(0.175 0.02 264);
+		--sheet: oklch(0.215 0.022 264);
+		--ink: oklch(0.94 0.008 250);
+		--ink-soft: oklch(0.76 0.015 262);
+		--rule: oklch(0.35 0.02 264);
+		--rule-strong: oklch(0.85 0.01 262);
+		--link: oklch(0.8 0.1 262);
+
+		--blue: oklch(0.31 0.12 264);
+		--blue-deep: oklch(0.24 0.08 264);
+		--on-blue: oklch(0.97 0.008 250);
+		--on-blue-soft: oklch(0.84 0.05 262);
+		--on-blue-rule: oklch(0.46 0.1 264);
+
+		--manila: oklch(0.36 0.045 80);
+		--manila-deep: oklch(0.44 0.06 80);
+		--on-manila: oklch(0.93 0.04 86);
+		--card-line: oklch(0.36 0.03 240);
+		--card-margin: oklch(0.6 0.14 25);
+
+		--red: oklch(0.72 0.15 27);
+		--stamp-live: oklch(0.8 0.1 262);
+
+		--shadow: 0 1px 2px oklch(0 0 0 / 0.3), 0 8px 24px -12px oklch(0 0 0 / 0.6);
+		--shadow-lift: 0 2px 4px oklch(0 0 0 / 0.35), 0 18px 40px -16px oklch(0 0 0 / 0.7);
 	}
 }
 
@@ -57,8 +95,15 @@
 
 html {
 	-webkit-text-size-adjust: 100%;
-	scrollbar-color: var(--rule-strong) var(--paper);
-	scroll-padding-top: 1.5rem;
+	scrollbar-color: var(--ink-soft) var(--paper);
+	scroll-padding-top: 4.5rem;
+	overflow-x: clip;
+}
+
+@media (min-width: 64rem) {
+	html {
+		scroll-padding-top: 1.5rem;
+	}
 }
 
 body {
@@ -70,18 +115,19 @@ body {
 	font-stretch: 100%;
 	line-height: 1.55;
 	text-rendering: optimizeLegibility;
-	caret-color: var(--accent);
+	caret-color: var(--link);
 	min-height: 100vh;
 	overflow-wrap: break-word;
+	overflow-x: clip;
 }
 
 ::selection {
-	background: var(--accent);
-	color: var(--accent-ink);
+	background: var(--blue);
+	color: var(--on-blue);
 }
 
 :focus-visible {
-	outline: 2px solid var(--accent);
+	outline: 2px solid var(--link);
 	outline-offset: 3px;
 }
 
@@ -90,23 +136,24 @@ h2,
 h3 {
 	margin: 0;
 	font-weight: 800;
-	font-stretch: 86%;
+	font-stretch: 80%;
 	letter-spacing: -0.02em;
-	line-height: 1.02;
+	line-height: 1;
 	text-wrap: balance;
 }
 
-h1 {
-	font-size: clamp(2.6rem, 8.5vw, 6rem);
-}
-
 h2 {
-	font-size: clamp(1.9rem, 4.6vw, 3rem);
+	font-size: clamp(2.2rem, 5.5vw, 4.25rem);
+	font-stretch: 70%;
+	font-weight: 850;
+	letter-spacing: -0.015em;
+	text-transform: uppercase;
+	line-height: 0.92;
 }
 
 h3 {
 	font-size: clamp(1.25rem, 2.4vw, 1.6rem);
-	font-stretch: 92%;
+	font-stretch: 88%;
 	letter-spacing: -0.01em;
 }
 
@@ -117,16 +164,18 @@ p {
 }
 
 a {
-	color: var(--accent);
+	color: var(--link);
 	text-decoration-thickness: 1px;
-	text-underline-offset: 0.2em;
+	text-underline-offset: 0.22em;
+	transition: text-decoration-thickness 150ms, color 150ms;
 }
 
 a:hover {
 	text-decoration-thickness: 2px;
 }
 
-ul {
+ul,
+ol {
 	margin: 0;
 	padding: 0;
 	list-style: none;
@@ -135,10 +184,11 @@ ul {
 /* Mono layer: record numbers, dates, status, and links to sources. */
 .meta {
 	font-family: var(--font-mono);
-	font-size: 0.8125rem;
-	letter-spacing: 0.02em;
+	font-size: 0.75rem;
+	font-stretch: 85%;
+	letter-spacing: 0.01em;
 	color: var(--ink-soft);
-	font-variant-numeric: tabular-nums;
+	font-variant-numeric: tabular-nums slashed-zero;
 }
 
 .wrap {
@@ -158,7 +208,7 @@ ul {
 	padding: 0.5rem 0.875rem;
 	font-weight: 700;
 	text-decoration: none;
-	z-index: 10;
+	z-index: 20;
 }
 
 .skip-link:focus {
@@ -169,48 +219,71 @@ ul {
 	*,
 	*::before,
 	*::after {
-		animation-duration: 0.01ms !important;
-		animation-iteration-count: 1 !important;
+		animation: none !important;
 		transition-duration: 0.01ms !important;
 		scroll-behavior: auto !important;
 	}
 }
 
-/* Status stamp: Live is filled, In development is dashed, Archived is plain. */
+/*
+ * Status stamp: a rubber-stamp impression. Double ruled border, wide caps,
+ * a slight tilt. Live and Released are registry blue; In development is
+ * pending red with a dashed inner rule; Archived is plain ink.
+ */
 .stamp {
+	--stamp: var(--stamp-live);
 	display: inline-block;
-	padding: 0.15rem 0.45rem;
-	border: 1px solid var(--accent);
-	color: var(--accent);
-	font-family: var(--font-mono);
-	font-size: 0.75rem;
-	font-weight: 600;
-	line-height: 1.4;
-	letter-spacing: 0.08em;
+	padding: 0.3rem 0.55rem 0.25rem;
+	border: 2px solid var(--stamp);
+	outline: 1px solid var(--stamp);
+	outline-offset: 2px;
+	color: var(--stamp);
+	font-family: var(--font-display);
+	font-size: 0.8rem;
+	font-weight: 800;
+	font-stretch: 125%;
+	line-height: 1.1;
+	letter-spacing: 0.12em;
 	text-transform: uppercase;
 	white-space: nowrap;
+	rotate: -4deg;
+	mix-blend-mode: multiply;
 }
 
-.stamp[data-status='Live'] {
-	background: var(--accent);
-	color: var(--accent-ink);
+@media (prefers-color-scheme: dark) {
+	.stamp {
+		mix-blend-mode: normal;
+	}
 }
 
 .stamp[data-status='In development'] {
-	border-style: dashed;
+	--stamp: var(--red);
+	outline-style: dashed;
+	rotate: 3deg;
+}
+
+.stamp[data-status='Released'] {
+	rotate: -2deg;
 }
 
 .stamp[data-status='Archived'] {
-	border-color: var(--ink-soft);
-	color: var(--ink-soft);
+	--stamp: var(--ink-soft);
 }
 
 /* Link lists get a 24px-plus hit area without changing the reading rhythm. */
 .source-links a,
 .evidence a,
 .contact a,
-.row h3 a,
 .site-footer a {
 	display: inline-block;
 	padding-block: 0.25rem;
+}
+
+.visually-hidden {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	overflow: hidden;
+	clip-path: inset(50%);
+	white-space: nowrap;
 }
