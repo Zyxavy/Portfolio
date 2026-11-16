@@ -52,7 +52,7 @@ export const now: Experience[] = [
 	{
 		title: 'BetterPalo',
 		detail:
-			'Leading the team behind the community portal and its template for other LGUs. Template submission PR #417 is open.',
+			'Leading the team behind the community portal and its template for other LGUs.',
 		href: '#record-betterpalo',
 	},
 	{
@@ -60,6 +60,11 @@ export const now: Experience[] = [
 		detail:
 			'In development. Process so far: discovery, scope, PRD/SRD/ADRs, UX principles, a clickable HTML prototype, and a task-by-task spec.',
 		href: '#record-eatseetira',
+	},
+	{
+		title: 'Selectory.uk',
+		detail: 'Live with paying users. Currently improving it.',
+		href: '#record-selectory',
 	},
 ];
 
@@ -70,7 +75,7 @@ export const records: Record[] = [
 		name: 'BetterPalo',
 		featured: true,
 		period: '2026',
-		role: 'Team lead (41 of 56 commits)',
+		role: 'Team lead',
 		status: 'Live',
 		stack: ['Astro', 'TypeScript', 'Tailwind v4', 'Cloudflare Workers'],
 		summary:

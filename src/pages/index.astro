@@ -712,6 +712,11 @@ const rail = [
 			grid-template-columns: repeat(2, minmax(0, 1fr));
 			gap: var(--space-4);
 		}
+
+		/* Three cards: the third takes the full row rather than sitting alone in a column. */
+		.cards > li:nth-child(3):last-child {
+			grid-column: 1 / -1;
+		}
 	}
 
 	/* ---------- Records: the folder drawer and the register ---------- */
