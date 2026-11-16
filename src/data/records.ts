@@ -44,6 +44,7 @@ export const profile = {
 		'CS student at ACLC Tacloban, Leyte. Ships civic tech, offline-first systems and production SaaS.',
 	email: 'kentandrewparejas@gmail.com',
 	github: 'https://github.com/Zyxavy',
+	linkedin: 'https://www.linkedin.com/in/kent-andrew-parejas-b5736932b/',
 	lastUpdated: '2026-11-16',
 };
 
@@ -51,7 +52,7 @@ export const now: Experience[] = [
 	{
 		title: 'BetterPalo',
 		detail:
-			'Maintaining the community portal and its template for other LGUs. Template submission PR #417 is open.',
+			'Leading the team behind the community portal and its template for other LGUs. Template submission PR #417 is open.',
 		href: '#record-betterpalo',
 	},
 	{
@@ -69,7 +70,7 @@ export const records: Record[] = [
 		name: 'BetterPalo',
 		featured: true,
 		period: '2026',
-		role: 'Core maintainer (41 of 56 commits)',
+		role: 'Team lead (41 of 56 commits)',
 		status: 'Live',
 		stack: ['Astro', 'TypeScript', 'Tailwind v4', 'Cloudflare Workers'],
 		summary:
@@ -92,7 +93,7 @@ export const records: Record[] = [
 		name: 'EatSeeTira Business Management System',
 		featured: true,
 		period: '2026',
-		role: 'Backend (Rust), team of 2',
+		role: 'Full-stack developer, team of 2 (partner on design and product)',
 		status: 'In development',
 		stack: ['Tauri 2', 'Rust', 'React', 'TypeScript', 'SQLite'],
 		summary:
@@ -192,11 +193,12 @@ export const records: Record[] = [
 		name: 'E-commerce Platform',
 		featured: false,
 		period: '2024',
-		stack: [],
+		role: 'Team lead',
+		stack: ['PHP', 'HTML', 'CSS', 'Docker'],
 		summary:
-			'Final project built by a 5-developer team. Contributed to architecture decisions, feature development, and code review.',
+			'Final project by a 5-developer team. Led the team and contributed to architecture decisions, feature development, and code review.',
 		points: [],
-		links: [],
+		links: [{ label: 'Repository', href: 'https://github.com/hevprog/DBMS_final' }],
 	},
 	{
 		id: 'shell-in-c',
@@ -287,7 +289,7 @@ export const capabilities: Capability[] = [
 	},
 	{
 		area: 'Project coordination',
-		line: 'BetterPalo maintainer team of 5, the 5-developer E-commerce Platform team, and client discovery for EatSeeTira.',
+		line: 'Team lead of BetterPalo (5 maintainers) and of the 5-developer E-commerce Platform team, plus client discovery for EatSeeTira.',
 		evidence: ['betterpalo', 'ecommerce', 'eatseetira'],
 	},
 ];
@@ -310,7 +312,7 @@ export const publicSector: Capability[] = [
 	},
 	{
 		area: 'Multi-sector collaboration',
-		line: 'A maintainer team of 5 on BetterPalo, and client discovery with a small business on EatSeeTira.',
+		line: 'Leads a maintainer team of 5 on BetterPalo, and client discovery with a small business on EatSeeTira.',
 		evidence: ['betterpalo', 'eatseetira'],
 	},
 ];
