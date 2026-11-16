@@ -1,0 +1,97 @@
+---
+import type { Record } from '../data/records';
+
+interface Props {
+	record: Record;
+}
+
+const { record } = Astro.props;
+const anchor = `record-${record.id}`;
+---
+
+<article class="record" id={anchor} aria-labelledby={`${anchor}-name`}>
+	<header class="record-head">
+		<p class="meta">
+			Record {record.no}{record.period ? ` · ${record.period}` : ''}
+		</p>
+		{record.status && <span class="stamp" data-status={record.status}>{record.status}</span>}
+	</header>
+	<h3 id={`${anchor}-name`}>{record.name}</h3>
+	{record.role && <p class="meta">{record.role}</p>}
+	<p class="summary">{record.summary}</p>
+	{
+		record.points.length > 0 && (
+			<ul class="points">
+				{record.points.map((point) => (
+					<li>{point}</li>
+				))}
+			</ul>
+		)
+	}
+	{record.stack.length > 0 && <p class="meta stack">{record.stack.join(' / ')}</p>}
+	<footer class="sources">
+		<p class="meta">Sources</p>
+		{
+			record.links.length > 0 ? (
+				<ul class="source-links">
+					{record.links.map((link) => (
+						<li>
+							<a href={link.href}>{link.label}</a>
+						</li>
+					))}
+				</ul>
+			) : (
+				<p class="meta">No public link.</p>
+			)
+		}
+	</footer>
+</article>
+
+<style>
+	.record {
+		display: flex;
+		flex-direction: column;
+		gap: 0.75rem;
+		min-width: 0;
+		padding-top: var(--space-2);
+		border-top: 1px solid var(--rule-strong);
+		scroll-margin-top: 1.5rem;
+	}
+
+	.record-head {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		justify-content: space-between;
+		gap: 0.5rem;
+	}
+
+	.summary {
+		font-size: 1.0625rem;
+	}
+
+	.points li {
+		padding-block: 0.4rem;
+		border-top: 1px solid var(--rule);
+		max-width: 68ch;
+	}
+
+	.stack {
+		overflow-wrap: anywhere;
+	}
+
+	.sources {
+		display: flex;
+		flex-direction: column;
+		gap: 0.25rem;
+		margin-top: auto;
+	}
+
+	.source-links {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.25rem 1.25rem;
+		font-family: var(--font-mono);
+		font-size: 0.875rem;
+	}
+</style>

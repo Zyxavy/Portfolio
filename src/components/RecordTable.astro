@@ -1,0 +1,169 @@
+---
+import type { Record } from '../data/records';
+
+interface Props {
+	records: Record[];
+}
+
+const { records } = Astro.props;
+---
+
+<div class="ledger">
+	<table>
+		<caption>Further records</caption>
+		<thead>
+			<tr>
+				<th scope="col">No.</th>
+				<th scope="col">Record</th>
+				<th scope="col">Stack</th>
+				<th scope="col">Sources</th>
+			</tr>
+		</thead>
+		<tbody>
+			{
+				records.map((record) => (
+					<tr id={`record-${record.id}`}>
+						<td class="meta" data-label="No.">{record.no}</td>
+						<th scope="row" class="name">
+							{record.name}
+							{record.summary && <span class="summary">{record.summary}</span>}
+						</th>
+						<td class="meta" data-label="Stack">
+							{record.stack.length > 0 ? record.stack.join(' / ') : '-'}
+						</td>
+						<td data-label="Sources">
+							{record.links.length > 0 ? (
+								<ul class="source-links">
+									{record.links.map((link) => (
+										<li>
+											<a href={link.href}>{link.label}</a>
+										</li>
+									))}
+								</ul>
+							) : (
+								<span class="meta">No public link</span>
+							)}
+						</td>
+					</tr>
+				))
+			}
+		</tbody>
+	</table>
+</div>
+
+<style>
+	.ledger {
+		overflow-x: auto;
+	}
+
+	table {
+		width: 100%;
+		border-collapse: collapse;
+	}
+
+	caption {
+		text-align: left;
+		font-family: var(--font-mono);
+		font-size: 0.8125rem;
+		color: var(--ink-soft);
+		padding-bottom: 0.5rem;
+	}
+
+	thead th {
+		font-family: var(--font-mono);
+		font-size: 0.75rem;
+		font-weight: 500;
+		letter-spacing: 0.06em;
+		text-transform: uppercase;
+		color: var(--ink-soft);
+		text-align: left;
+		padding: 0.5rem 0.75rem 0.5rem 0;
+		border-bottom: 1px solid var(--rule-strong);
+	}
+
+	tbody tr {
+		border-bottom: 1px solid var(--rule);
+		scroll-margin-top: 1.5rem;
+	}
+
+	td,
+	th {
+		padding: 0.75rem 0.75rem 0.75rem 0;
+		vertical-align: top;
+		text-align: left;
+	}
+
+	th.name {
+		font-weight: 600;
+		font-stretch: 92%;
+	}
+
+	.summary {
+		display: block;
+		font-weight: 400;
+		font-stretch: 100%;
+		color: var(--ink-soft);
+		font-size: 0.9375rem;
+	}
+
+	.source-links {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.25rem 1rem;
+		font-family: var(--font-mono);
+		font-size: 0.875rem;
+	}
+
+	@media (max-width: 47.99rem) {
+		table,
+		thead,
+		tbody,
+		tr,
+		th,
+		td {
+			display: block;
+		}
+
+		thead {
+			position: absolute;
+			width: 1px;
+			height: 1px;
+			overflow: hidden;
+			clip: rect(0 0 0 0);
+			white-space: nowrap;
+		}
+
+		tr {
+			display: grid;
+			grid-template-columns: 3.25rem minmax(0, 1fr);
+			gap: 0.25rem 0.75rem;
+			padding-block: 0.75rem;
+		}
+
+		td,
+		th {
+			padding: 0;
+		}
+
+		td[data-label]::before {
+			content: attr(data-label);
+			display: block;
+			font-family: var(--font-mono);
+			font-size: 0.75rem;
+			color: var(--ink-soft);
+		}
+
+		td[data-label='No.']::before {
+			display: none;
+		}
+
+		td[data-label='No.'] {
+			grid-row: span 3;
+		}
+
+		td[data-label='Stack'],
+		td[data-label='Sources'] {
+			grid-column: 2;
+		}
+	}
+</style>

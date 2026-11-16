@@ -1,17 +1,224 @@
 ---
 import '../styles/global.css';
+import Section from '../components/Section.astro';
+import RecordCard from '../components/RecordCard.astro';
+import RecordTable from '../components/RecordTable.astro';
+import {
+	capabilities,
+	involvement,
+	now,
+	profile,
+	publicSector,
+	records,
+	type Capability,
+} from '../data/records';
+
+const base = import.meta.env.BASE_URL.endsWith('/') ? import.meta.env.BASE_URL : `${import.meta.env.BASE_URL}/`;
+const featured = records.filter((r) => r.featured);
+const ledger = records.filter((r) => !r.featured);
+const byId = new Map(records.map((r) => [r.id, r]));
+const githubHandle = profile.github.replace('https://github.com/', '');
+const year = new Date(profile.lastUpdated).getUTCFullYear();
+
+// Evidence links point at record anchors; the id-to-record lookup is built once.
+const evidenceOf = (item: Capability) =>
+	item.evidence.map((id) => byId.get(id)).filter((r) => r !== undefined);
 ---
 
 <html lang="en">
 	<head>
 		<meta charset="utf-8" />
-		<link rel="icon" type="image/svg+xml" href={`${import.meta.env.BASE_URL}favicon.svg`} />
-		<link rel="icon" href={`${import.meta.env.BASE_URL}favicon.ico`} />
-		<meta name="viewport" content="width=device-width" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<meta name="description" content="Portfolio of Kent Andrew Parejas (Zyxavy): civic tech, offline-first systems, and production SaaS." />
+		<link rel="icon" type="image/svg+xml" href={`${base}favicon.svg`} />
+		<link rel="icon" href={`${base}favicon.ico`} />
 		<meta name="generator" content={Astro.generator} />
-		<title>Kent Andrew Parejas</title>
+		<title>{profile.name}</title>
 	</head>
 	<body>
-		<h1>Astro</h1>
+		<a class="skip-link" href="#main">Skip to content</a>
+
+		<header class="masthead">
+			<div class="wrap">
+				<h1>{profile.name}</h1>
+				<p class="positioning">{profile.positioning}</p>
+				<ul class="contact meta">
+					<li><a href={`mailto:${profile.email}`}>{profile.email}</a></li>
+					<li><a href={profile.github}>github.com/{githubHandle}</a></li>
+				</ul>
+				<p class="meta ledger-count">
+					{records.length} records on file · {featured.length} featured · {ledger.length} in the ledger
+				</p>
+			</div>
+		</header>
+
+		<main id="main">
+			<Section id="now" title="Now">
+				<ul class="rows">
+					{now.map((item) => (
+						<li class="row">
+							<h3><a href={item.href}>{item.title}</a></h3>
+							<p>{item.detail}</p>
+						</li>
+					))}
+				</ul>
+			</Section>
+
+			<Section id="records" title="Records">
+				<div class="featured">
+					{featured.map((record) => <RecordCard record={record} />)}
+				</div>
+				<div class="ledger-block">
+					<RecordTable records={ledger} />
+				</div>
+			</Section>
+
+			<Section id="capabilities" title="Capabilities">
+				<ul class="rows">
+					{capabilities.map((item) => (
+						<li class="row">
+							<h3>{item.area}</h3>
+							<p>{item.line}</p>
+							<ul class="evidence meta">
+								{evidenceOf(item).map((r) => (
+									<li><a href={`#record-${r.id}`}>{r.no} {r.name}</a></li>
+								))}
+							</ul>
+						</li>
+					))}
+				</ul>
+			</Section>
+
+			<Section id="public-sector" title="Public-sector & community work">
+				<ul class="rows">
+					{publicSector.map((item) => (
+						<li class="row">
+							<h3>{item.area}</h3>
+							<p>{item.line}</p>
+							<ul class="evidence meta">
+								{evidenceOf(item).map((r) => (
+									<li><a href={`#record-${r.id}`}>{r.no} {r.name}</a></li>
+								))}
+							</ul>
+						</li>
+					))}
+				</ul>
+			</Section>
+
+			<Section id="involvement" title="Involvement">
+				<ul class="rows">
+					{involvement.map((item) => (
+						<li class="row">
+							<h3>{item.href ? <a href={item.href}>{item.title}</a> : item.title}</h3>
+							<p>{item.detail}</p>
+						</li>
+					))}
+				</ul>
+			</Section>
+		</main>
+
+		<footer class="site-footer">
+			<div class="wrap footer-grid">
+				<p>
+					<a href={`mailto:${profile.email}`}>{profile.email}</a>
+					<br />
+					<a href={profile.github}>github.com/{githubHandle}</a>
+				</p>
+				<p class="meta">
+					Last updated <time datetime={profile.lastUpdated}>{profile.lastUpdated}</time> · © {year} {profile.name}
+				</p>
+			</div>
+		</footer>
 	</body>
 </html>
+
+<style>
+	.masthead {
+		padding-block: clamp(2.5rem, 7vw, 5.5rem) clamp(2rem, 4vw, 3rem);
+	}
+
+	.positioning {
+		margin-top: var(--space-3);
+		font-size: clamp(1.15rem, 2.2vw, 1.4rem);
+		font-stretch: 94%;
+		line-height: 1.35;
+		max-width: 36ch;
+	}
+
+	.contact {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.5rem 1.5rem;
+		margin-top: var(--space-3);
+		font-size: 0.9375rem;
+	}
+
+	.ledger-count {
+		margin-top: var(--space-3);
+		padding-top: 0.75rem;
+		border-top: 1px solid var(--rule);
+	}
+
+	.rows {
+		display: grid;
+		gap: 0;
+	}
+
+	.row {
+		padding-block: var(--space-2);
+		border-top: 1px solid var(--rule);
+		display: grid;
+		gap: 0.35rem;
+	}
+
+	.row:first-child {
+		border-top: 0;
+		padding-top: 0;
+	}
+
+	.row h3 {
+		font-size: clamp(1.1rem, 2vw, 1.35rem);
+	}
+
+	.evidence {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.25rem 1rem;
+		margin-top: 0.25rem;
+	}
+
+	.featured {
+		display: grid;
+		gap: var(--space-4) var(--space-3);
+	}
+
+	.ledger-block {
+		margin-top: var(--space-5);
+	}
+
+	.site-footer {
+		border-top: 2px solid var(--ink);
+		padding-block: var(--space-4);
+	}
+
+	.footer-grid {
+		display: grid;
+		gap: var(--space-2);
+	}
+
+	@media (min-width: 48rem) {
+		.featured {
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+		}
+
+		.footer-grid {
+			grid-template-columns: 1fr 1fr;
+			align-items: end;
+		}
+
+		.footer-grid .meta {
+			justify-self: end;
+			text-align: right;
+		}
+	}
+</style>

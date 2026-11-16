@@ -1,0 +1,40 @@
+---
+interface Props {
+	id: string;
+	title: string;
+}
+
+const { id, title } = Astro.props;
+---
+
+<section class="section" id={id} aria-labelledby={`${id}-title`}>
+	<div class="wrap section-grid">
+		<h2 id={`${id}-title`}>{title}</h2>
+		<div class="section-body">
+			<slot />
+		</div>
+	</div>
+</section>
+
+<style>
+	.section {
+		border-top: 2px solid var(--ink);
+		padding-block: clamp(2.5rem, 6vw, 5rem);
+	}
+
+	.section-grid {
+		display: grid;
+		gap: var(--space-3);
+	}
+
+	.section-body {
+		min-width: 0;
+	}
+
+	@media (min-width: 48rem) {
+		.section-grid {
+			grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+			gap: var(--space-4);
+		}
+	}
+</style>
