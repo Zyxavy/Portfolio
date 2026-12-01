@@ -41,7 +41,7 @@ export const profile = {
 	name: 'Kent Andrew Parejas',
 	handle: 'Zyxavy',
 	positioning:
-		'CS student at ACLC Tacloban, Leyte. Ships civic tech, offline-first systems and production SaaS.',
+		'CS student at ACLC Tacloban. Based in Palo, Leyte. Ships civic tech, offline-first systems and production SaaS.',
 	email: 'kentandrewparejas@gmail.com',
 	github: 'https://github.com/Zyxavy',
 	linkedin: 'https://www.linkedin.com/in/kent-andrew-parejas-b5736932b/',
@@ -117,7 +117,7 @@ export const records: Record[] = [
 		no: '003',
 		name: 'Selectory.uk',
 		featured: true,
-		period: 'Aug 2024–present',
+		period: 'May 2026–present',
 		role: 'Founder & solo developer',
 		status: 'Live',
 		stack: [
@@ -163,7 +163,7 @@ export const records: Record[] = [
 		no: '005',
 		name: 'Paragon',
 		featured: true,
-		period: '2024–present',
+		period: 'Aug 2026–present',
 		role: 'Solo developer',
 		status: 'Live',
 		stack: ['SvelteKit', 'Hono', 'Cloudflare D1/R2/Queues', 'MongoDB', 'Better Auth'],
@@ -185,7 +185,7 @@ export const records: Record[] = [
 		no: '006',
 		name: 'Ruminarium',
 		featured: false,
-		period: '2024',
+		period: 'Feb 2026',
 		stack: ['React', 'Vite', 'FastAPI', 'PostgreSQL', 'Docker', 'Nginx'],
 		summary:
 			'A full-stack journaling app with AI-assisted writing, containerised with Docker Compose behind Nginx. FastAPI and SQLAlchemy, PostgreSQL native full-text search, JWT and Argon2 auth.',
@@ -197,7 +197,7 @@ export const records: Record[] = [
 		no: '007',
 		name: 'E-commerce Platform',
 		featured: false,
-		period: '2024',
+		period: 'Dec 2025',
 		role: 'Team lead',
 		stack: ['PHP', 'HTML', 'CSS', 'Docker'],
 		summary:
@@ -331,12 +331,12 @@ export const involvement: Experience[] = [
 	{
 		title: 'ISCS (Integrated Society for Computer Studies), ACLC Tacloban',
 		detail:
-			'Member and Event Coordinator, 2024–present. Managed and coordinated school-wide events from planning through execution: logistics and leadership.',
+			'Member and Event Coordinator, 2025–present. Managed and coordinated school-wide events from planning through execution: logistics and leadership.',
 	},
 	{
 		title: 'Cybersecurity Workshop & Training',
 		detail:
-			'2024. Hands-on nmap, network scanning, and CTF challenges. Fulfilled requirements toward CompTIA Network+ certification.',
+			'2025. Hands-on nmap, network scanning, and CTF challenges. Fulfilled requirements toward CompTIA Network+ certification.',
 	},
 	{
 		title: 'Homelab',
