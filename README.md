@@ -24,3 +24,9 @@ All text, records, and links live in `src/data/records.ts`. The page, styles, an
 `.github/workflows/deploy.yml` runs on every push to `main` (and on manual dispatch). It builds with `withastro/action`, runs `pnpm check:content` against the built output, then publishes with `actions/deploy-pages`.
 
 In the repository settings, set **Pages > Source** to **GitHub Actions**.
+
+## Portfolio layout
+
+See [PRODUCT.md](PRODUCT.md) for the audience and [DESIGN.md](DESIGN.md) for typography, artwork and responsive behavior. The homepage lives in `src/pages/index.astro` and shared styles in `src/styles/global.css`. The generated landscape and its matching paper tile are local WebP files in `public/`.
+
+Set `featured` to move a project between Selected work and More projects. Keep IDs stable so links such as `#record-betterpalo` continue to open the matching project. After edits, check those links and the mobile layout in preview.

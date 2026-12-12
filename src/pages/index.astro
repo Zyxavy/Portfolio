@@ -1,1006 +1,139 @@
----
+﻿---
 import '../styles/global.css';
-import Section from '../components/Section.astro';
-import RecordCard from '../components/RecordCard.astro';
-import RecordTable from '../components/RecordTable.astro';
-import {
-	capabilities,
-	education,
-	involvement,
-	now,
-	profile,
-	publicSector,
-	records,
-	type Capability,
-	type Status,
-} from '../data/records';
-
-const base = import.meta.env.BASE_URL.endsWith('/') ? import.meta.env.BASE_URL : `${import.meta.env.BASE_URL}/`;
-const featured = records.filter((r) => r.featured);
-const ledger = records.filter((r) => !r.featured);
-const byId = new Map(records.map((r) => [r.id, r]));
-const githubHandle = profile.github.replace('https://github.com/', '');
-const year = new Date(profile.lastUpdated).getUTCFullYear();
-const pad = (n: number) => String(n).padStart(3, '0');
-
-// The name is set on two lines in the cover: given names, then surname.
-const nameParts = profile.name.split(' ');
-const nameLines = [nameParts.slice(0, -1).join(' '), nameParts.at(-1)];
-
-// Docket summary: counts derived from the records, nothing added.
-const statusCount = (s: Status) => records.filter((r) => r.status === s).length;
-const docket = [
-	{ label: 'Records on file', value: records.length },
-	{ label: 'Live', value: statusCount('Live') },
-	{ label: 'Released', value: statusCount('Released') },
-	{ label: 'In development', value: statusCount('In development') },
-];
-const stampDate = new Date(profile.lastUpdated)
-	.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric', timeZone: 'UTC' })
-	.toUpperCase();
-
-// Evidence links point at record anchors; the id-to-record lookup is built once.
-const evidenceOf = (item: Capability) =>
-	item.evidence.map((id) => byId.get(id)).filter((r) => r !== undefined);
-
-// Cross-index columns: every record cited as evidence, in record-number order.
-const cited = new Set(capabilities.flatMap((c) => c.evidence));
-const indexColumns = records.filter((r) => cited.has(r.id));
-const shortName = (name: string) => name.split(' ')[0];
-
-const rail = [
-	{ id: 'now', label: 'Now', count: now.length },
-	{ id: 'records', label: 'Records', count: records.length },
-	{ id: 'capabilities', label: 'Capabilities', count: capabilities.length },
-	{ id: 'public-sector', label: 'Public sector', count: publicSector.length },
-	{ id: 'involvement', label: 'Involvement', count: involvement.length + 1 },
+import { profile, records, capabilities, publicSector, now, involvement, education } from '../data/records';
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const groups = [
+ {id:'records',title:'Selected work',items:records.filter(r=>r.featured)},
+ {id:'archive',title:'More projects',items:records.filter(r=>!r.featured)}
 ];
 ---
-
 <html lang="en">
-	<head>
-		<meta charset="utf-8" />
-		<meta name="viewport" content="width=device-width, initial-scale=1" />
-		<meta name="description" content="Portfolio of Kent Andrew Parejas (Zyxavy): civic tech, offline-first systems, and production SaaS." />
-		<meta name="theme-color" content="#1d3a8f" />
-		<link rel="icon" type="image/svg+xml" href={`${base}favicon.svg`} />
-		<link rel="icon" href={`${base}favicon.ico`} />
-		<meta name="generator" content={Astro.generator} />
-		<title>{profile.name}</title>
-	</head>
-	<body>
-		<a class="skip-link" href="#main">Skip to content</a>
-
-		<header class="cover" data-rail-target>
-			<div class="cover-grid">
-				<h1 class="nameplate">
-					{nameLines.map((line, i) => (
-						<Fragment>
-							<span class="line">
-								<span style={`--i: ${i}`}>{line}</span>
-							</span>
-							{i === 0 && ' '}
-						</Fragment>
-					))}
-				</h1>
-
-				<div class="cover-copy">
-					<p class="positioning">{profile.positioning}</p>
-					<ul class="contact">
-						<li><a href={`mailto:${profile.email}`}>{profile.email}</a></li>
-						<li><a href={profile.github}>github.com/{githubHandle}</a></li>
-						<li><a href={profile.linkedin}>LinkedIn</a></li>
-					</ul>
-				</div>
-
-				<aside class="index-card" aria-label="Docket summary">
-					<p class="card-head">Docket of {githubHandle}</p>
-					<dl class="tally">
-						{docket.map((row) => (
-							<div>
-								<dt>{row.label}</dt>
-								<dd><span data-count={row.value}>{pad(row.value)}</span></dd>
-							</div>
-						))}
-					</dl>
-					<p class="date-stamp" aria-label={`Last updated ${profile.lastUpdated}`}>
-						<span>Updated</span>
-						<span>{stampDate}</span>
-					</p>
-				</aside>
-
-				<p class="folio meta">
-					<span>Public record of works</span>
-					<span>Palo, Leyte</span>
-					<span>Last updated <time datetime={profile.lastUpdated}>{profile.lastUpdated}</time></span>
-				</p>
-			</div>
-			<script is:inline>
-				// Counters start at 000 and tick up to the filed value; skipped when motion is reduced.
-				(() => {
-					if (!matchMedia('(prefers-reduced-motion: no-preference)').matches) return;
-					const els = document.querySelectorAll('.tally [data-count]');
-					els.forEach((el) => (el.textContent = '000'));
-					const start = performance.now() + 650;
-					const run = (t) => {
-						const p = Math.min(Math.max((t - start) / 900, 0), 1);
-						const e = 1 - Math.pow(1 - p, 3);
-						els.forEach((el) => (el.textContent = String(Math.round(e * Number(el.dataset.count))).padStart(3, '0')));
-						if (p < 1) requestAnimationFrame(run);
-					};
-					requestAnimationFrame(run);
-				})();
-			</script>
-		</header>
-
-		<div class="docket-layout">
-			<nav class="rail" aria-label="Sections">
-				<ol>
-					{rail.map((tab) => (
-						<li>
-							<a href={`#${tab.id}`}>
-								<span class="tab-label">{tab.label}</span>
-								<span class="tab-count">{pad(tab.count)}</span>
-							</a>
-						</li>
-					))}
-				</ol>
-			</nav>
-
-			<main id="main">
-				<Section id="now" title="Now" layout="side" note={`${now.length} open files`}>
-					<ul class="cards">
-						{now.map((item, i) => (
-							<li class="card" style={`--tilt: ${i % 2 === 0 ? -0.8 : 0.6}deg`}>
-								<h3><a href={item.href}>{item.title}</a></h3>
-								<p>{item.detail}</p>
-							</li>
-						))}
-					</ul>
-				</Section>
-
-				<Section id="records" title="Records" note={`${featured.length} in folders, ${ledger.length} in the register`}>
-					<div class="drawer">
-						{featured.map((record, i) => <RecordCard record={record} index={i} total={featured.length} />)}
-					</div>
-					<h3 class="sub">The register</h3>
-					<RecordTable records={ledger} />
-				</Section>
-
-				<Section id="capabilities" title="Capabilities" note={`Cross-index: ${capabilities.length} areas against the records`}>
-					<div class="xindex">
-						<table>
-							<caption class="visually-hidden">Capabilities cross-indexed against the records that evidence them</caption>
-							<thead>
-								<tr>
-									<th scope="col" class="area-col">Area</th>
-									{indexColumns.map((r) => (
-										<th scope="col" class="rec-col">
-											<span class="rec-name">{shortName(r.name)}</span>
-											<span class="rec-no">{r.no}</span>
-										</th>
-									))}
-								</tr>
-							</thead>
-							<tbody>
-								{capabilities.map((item) => (
-									<tr>
-										<th scope="row" class="area">
-											<span class="area-name">{item.area}</span>
-											<span class="area-line">{item.line}</span>
-											<ul class="evidence chips">
-												{evidenceOf(item).map((r) => (
-													<li><a href={`#record-${r.id}`}>{r.no} {shortName(r.name)}</a></li>
-												))}
-											</ul>
-										</th>
-										{indexColumns.map((r) => (
-											<td class="mark">
-												{item.evidence.includes(r.id) && (
-													<a href={`#record-${r.id}`}>
-														<span class="visually-hidden">{item.area}: record {r.no} {r.name}</span>
-													</a>
-												)}
-											</td>
-										))}
-									</tr>
-								))}
-							</tbody>
-						</table>
-					</div>
-				</Section>
-
-				<Section id="public-sector" title="Public-sector & community work" layout="side" tone="blue" note={`${publicSector.length} notices`}>
-					<ul class="notices">
-						{publicSector.map((item) => (
-							<li class="notice">
-								<h3>{item.area}</h3>
-								<p>{item.line}</p>
-								<ul class="evidence">
-									{evidenceOf(item).map((r) => (
-										<li><a href={`#record-${r.id}`}>{r.no} {r.name}</a></li>
-									))}
-								</ul>
-							</li>
-						))}
-					</ul>
-				</Section>
-
-				<Section id="involvement" title="Involvement" layout="side" note="Appendix">
-					<ul class="appendix">
-						{involvement.map((item) => (
-							<li>
-								<h3>{item.href ? <a href={item.href}>{item.title}</a> : item.title}</h3>
-								<p>{item.detail}</p>
-							</li>
-						))}
-						<li class="education">
-							<h3>Education</h3>
-							<p>{education.title}. {education.detail}</p>
-						</li>
-					</ul>
-				</Section>
-			</main>
-		</div>
-
-		<footer class="site-footer">
-			<p class="end meta" aria-hidden="true">End of record</p>
-			<p class="mail"><a href={`mailto:${profile.email}`}>{profile.email}</a></p>
-			<div class="footer-row">
-				<p><a href={profile.github}>github.com/{githubHandle}</a></p>
-				<p><a href={profile.linkedin}>LinkedIn</a></p>
-				<p class="meta">
-					Last updated <time datetime={profile.lastUpdated}>{profile.lastUpdated}</time>. © {year} {profile.name}
-				</p>
-			</div>
-		</footer>
-
-		<script>
-			// Filing rail: mark the tab for the section currently in view.
-			const rail = document.querySelector<HTMLElement>('.rail ol')!;
-			const links = new Map(
-				[...document.querySelectorAll<HTMLAnchorElement>('.rail a')].map((a) => [a.hash.slice(1), a]),
-			);
-			const io = new IntersectionObserver(
-				(entries) => {
-					for (const entry of entries) {
-						if (!entry.isIntersecting) continue;
-						links.forEach((a) => a.removeAttribute('aria-current'));
-						const a = links.get(entry.target.id);
-						a?.setAttribute('aria-current', 'location');
-						// Keep the active tab visible in the horizontal rail without scrolling the page.
-						if (a && rail.scrollWidth > rail.clientWidth) rail.scrollTo({ left: a.offsetLeft - 16 });
-					}
-				},
-				{ rootMargin: '-40% 0px -55% 0px' },
-			);
-			document.querySelectorAll('[data-rail-target]').forEach((s) => io.observe(s));
-		</script>
-	</body>
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="description" content={profile.name+' | '+profile.positioning}/>
+<link rel="icon" href={base+'favicon.svg'}/>
+<title>{profile.name} | {profile.handle}</title>
+</head>
+<body style={`--paper:url("${base}paper.webp");--planets:url("${base}planets.webp");--celestial:url("${base}celestial.webp");--lake:url("${base}lake.webp");--ridges:url("${base}landscape.webp")`}>
+<a class="skip" href="#main">Skip to content</a>
+<header id="top">
+<a class="brand" href="#top"><img src={base+'favicon.svg'} width="36" height="36" alt=""/>{profile.handle}</a>
+<nav><a href="#records">Work</a><a href="#now">Now</a><a href="#capabilities">Skills</a><a href="#contact">Contact</a></nav>
+</header>
+<main id="main">
+<div class="hero">
+<div class="painting" aria-hidden="true">
+  <div class="meteor"><img src={base+'mars.webp'} alt="" fetchpriority="high"/></div>
+  <img class="mountains" src={base+'landscape.webp'} alt="" fetchpriority="high"/>
+</div>
+<div class="intro">
+<h1><span>{profile.name.split(' ').slice(0,-1).join(' ')}</span> <em>{profile.name.split(' ').at(-1)}</em></h1>
+<p>{profile.positioning.split(' ').map((word,i)=><Fragment><span style={`--word:${i}`}>{word}</span>{' '}</Fragment>)}</p>
+<div class="actions">
+<a class="primary" href="#records">View work　↓</a>
+<a href={profile.github}>GitHub ↗</a>
+<a href={profile.linkedin}>LinkedIn ↗</a>
+</div>
+</div>
+</div>
+{groups.map(({id,title,items})=>(
+<section class="split projects" id={id}>
+{id === 'archive' ? (
+  <Fragment>
+    <h2>{title}</h2>
+    <nav class="orbit" aria-label="More projects by number">
+      <span class="saturn" aria-hidden="true"></span>
+      {items.map((r,i)=>(
+        <a class="moon" href={'#record-'+r.id} aria-label={r.no+' '+r.name}
+          style={`--phase:${100*i/items.length}%`}>
+          {r.no}
+        </a>
+      ))}
+    </nav>
+  </Fragment>
+) : <h2>{title}<span class="planet" aria-hidden="true"></span></h2>}
+<div class="project-list" aria-live={id==='archive' ? 'polite' : undefined}>
+{id==='archive' && <p class="hint">Choose a moon to explore a project.</p>}
+{items.map(r=>(
+<details id={'record-'+r.id}>
+<summary><small>{r.no}</small><div><h3>{r.name}</h3><p>{r.summary}</p></div><small>{r.status}</small></summary>
+<div class="description">
+<p>{[r.role,r.period].filter(Boolean).join(' · ')}</p>
+<ul>{r.points.map(point=><li>{point}</li>)}</ul>
+<p>{r.stack.join(' · ')}</p>
+<div class="links">{r.links.map(link=><a href={link.href}>{link.label} ↗</a>)}</div>
+</div>
+</details>
+))}</div>
+</section>
+))}
+<section class="split" id="now"><h2>Now<span class="planet" aria-hidden="true"></span></h2>
+<div>{now.map(item=><article><h3><a href={item.href}>{item.title}</a></h3><p>{item.detail}</p></article>)}</div>
+</section>
+{[{id:'capabilities',title:'Capabilities',items:capabilities},{id:'public-sector',title:'Public sector & community',items:publicSector}].map(({id,title,items})=>(
+<section class:list={['split', {skills:id==='capabilities'}]} id={id}>
+<h2>{title}{id==='public-sector' && <span class="crossing" aria-hidden="true"><span class="planet"></span></span>}</h2>
+<div>{items.map((item,i)=><article>
+{id==='capabilities' && <span aria-hidden="true" class="skill-world" style={`background-image:url("${base}skills.webp");background-position:${i%3*50}% ${Math.floor(i/3)*50}%`}></span>}
+<h3>{item.area}</h3><p>{item.line}</p>
+<div class="links">{item.evidence.map(key=><a href={'#record-'+key}>{records.find(r=>r.id===key)?.name}</a>)}</div>
+</article>)}</div>
+</section>
+))}
+<section class="split" id="involvement"><h2>Involvement
+<span class="eclipse" aria-hidden="true"></span></h2>
+<div>{involvement.map(item=><article><h3>{item.href ? <a href={item.href}>{item.title}</a> : item.title}</h3><p>{item.detail}</p></article>)}
+<article><h3>Education</h3><p>{education.title}. {education.detail}</p></article></div>
+</section>
+</main>
+<footer id="contact">
+<h2>Contact</h2><a class="email" href={'mailto:'+profile.email}>{profile.email}</a>
+<div class="links"><a href={profile.github}>GitHub ↗</a><a href={profile.linkedin}>LinkedIn ↗</a><a href="#top">Back to top ↑</a></div>
+<p>Updated <time datetime={profile.lastUpdated}>{profile.lastUpdated}</time></p>
+</footer>
+<script>
+const archive = document.querySelector<HTMLElement>('#archive')!;
+const moons = archive.querySelectorAll<HTMLAnchorElement>('.moon');
+function selectMoon(id: string) {
+ for (const moon of moons) {
+  const selected = moon.hash === '#' + id;
+  if (selected) moon.setAttribute('aria-current', 'true');
+  else moon.removeAttribute('aria-current');
+ }
+ for (const panel of archive.querySelectorAll('details')) {
+  panel.classList.toggle('active', panel.id === id);
+  if (panel.id !== id) panel.open = false;
+ }
+}
+for (const moon of moons) {
+ const preview = () => selectMoon(moon.hash.slice(1));
+ moon.addEventListener('pointerenter', e => {
+  if (e.pointerType === 'mouse') preview();
+ });
+ moon.addEventListener('focus', preview);
+ moon.addEventListener('click', e => {
+  if (e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+  e.preventDefault();
+  preview();
+ });
+}
+archive.addEventListener('keydown', e => {
+ if (e.key === 'Escape') {
+  archive.querySelector<HTMLAnchorElement>('[aria-current]')?.focus({preventScroll:true});
+  selectMoon('');
+ }
+});
+function revealProject(){
+ const project=document.getElementById(location.hash.slice(1));
+ if(project instanceof HTMLDetailsElement){
+  if (archive.contains(project)) selectMoon(project.id);
+  project.open=true;
+  project.scrollIntoView();
+ }
+}
+window.addEventListener('hashchange',revealProject);
+revealProject();
+</script>
+</body>
 </html>
-
-<style>
-	/* ---------- Cover: the docket's registry-blue field ---------- */
-	.cover {
-		position: relative;
-		background: var(--blue);
-		color: var(--on-blue);
-		overflow: clip;
-		--link: var(--on-blue);
-	}
-
-	/* Faint ruled form lines across the field. */
-	.cover::before {
-		content: '';
-		position: absolute;
-		inset: 0;
-		background: repeating-linear-gradient(
-			to bottom,
-			transparent 0 calc(2rem - 1px),
-			oklch(1 0 0 / 0.06) calc(2rem - 1px) 2rem
-		);
-		pointer-events: none;
-	}
-
-	.cover-grid {
-		position: relative;
-		display: grid;
-		gap: var(--space-3);
-		max-width: var(--max);
-		margin-inline: auto;
-		padding: clamp(2rem, 6vw, 4.5rem) var(--gutter) var(--space-3);
-	}
-
-	.nameplate {
-		font-size: clamp(3.4rem, 14.5vw, 13rem);
-		font-weight: 900;
-		font-stretch: 62%;
-		line-height: 0.84;
-		letter-spacing: -0.01em;
-		text-transform: uppercase;
-		padding-bottom: var(--space-2);
-		border-bottom: 2px solid var(--on-blue);
-	}
-
-	.nameplate .line {
-		display: block;
-		overflow: clip;
-		padding-block: 0.04em;
-	}
-
-	.nameplate .line > span {
-		display: inline-block;
-	}
-
-	.positioning {
-		font-size: clamp(1.2rem, 2.2vw, 1.55rem);
-		font-stretch: 92%;
-		line-height: 1.3;
-		max-width: 34ch;
-	}
-
-	.contact {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 0.25rem 1.5rem;
-		margin-top: var(--space-2);
-		font-family: var(--font-mono);
-		font-size: 0.85rem;
-		font-stretch: 85%;
-	}
-
-	.contact a {
-		color: var(--on-blue);
-		overflow-wrap: anywhere;
-	}
-
-	/* Index card: ruled lines, red top margin line, set slightly askew. */
-	.index-card {
-		position: relative;
-		justify-self: start;
-		width: min(100%, 22rem);
-		padding: 0.75rem 1.25rem 1.25rem;
-		color: var(--on-manila);
-		background: var(--manila);
-		rotate: -1.5deg;
-		box-shadow: 0 2px 3px oklch(0 0 0 / 0.2), 0 22px 40px -18px oklch(0 0 0 / 0.55);
-	}
-
-	.card-head {
-		font-family: var(--font-mono);
-		font-size: 0.72rem;
-		font-stretch: 85%;
-		letter-spacing: 0.06em;
-		text-transform: uppercase;
-		padding-bottom: 0.45rem;
-		border-bottom: 2px solid var(--card-margin);
-	}
-
-	.tally {
-		margin: 0;
-		margin-top: 0.5rem;
-	}
-
-	.tally div {
-		display: flex;
-		justify-content: space-between;
-		align-items: baseline;
-		height: 1.85rem;
-		line-height: 1.85rem;
-		border-bottom: 1px solid var(--card-line);
-	}
-
-	.tally dt {
-		font-size: 0.95rem;
-		font-weight: 600;
-		font-stretch: 90%;
-	}
-
-	.tally dd {
-		margin: 0;
-		font-family: var(--font-mono);
-		font-size: 1.05rem;
-		font-weight: 700;
-		font-stretch: 75%;
-		font-variant-numeric: tabular-nums slashed-zero;
-	}
-
-	.tally div:first-child dd {
-		font-size: 1.3rem;
-		color: var(--red);
-	}
-
-	.date-stamp {
-		position: absolute;
-		right: 0.5rem;
-		bottom: -1.4rem;
-		display: grid;
-		justify-items: center;
-		padding: 0.35rem 0.7rem;
-		border: 2px solid var(--red);
-		outline: 1px solid var(--red);
-		outline-offset: 2px;
-		border-radius: 0.3rem;
-		color: var(--red);
-		background: color-mix(in oklch, var(--manila) 70%, transparent);
-		font-family: var(--font-mono);
-		font-size: 0.68rem;
-		font-stretch: 85%;
-		font-weight: 700;
-		line-height: 1.3;
-		letter-spacing: 0.08em;
-		rotate: 8deg;
-	}
-
-	.date-stamp span:first-child {
-		font-family: var(--font-display);
-		font-stretch: 125%;
-		font-weight: 800;
-		font-size: 0.8rem;
-		letter-spacing: 0.18em;
-		text-transform: uppercase;
-	}
-
-	.folio {
-		display: flex;
-		flex-wrap: wrap;
-		justify-content: space-between;
-		gap: 0.25rem 1.5rem;
-		margin-top: var(--space-3);
-		padding-top: 0.6rem;
-		border-top: 1px solid var(--on-blue-rule);
-		color: var(--on-blue-soft);
-		max-width: none;
-	}
-
-	@media (min-width: 60rem) {
-		.cover-grid {
-			grid-template-columns: minmax(0, 1fr) 22rem;
-			column-gap: var(--space-5);
-		}
-
-		.nameplate,
-		.folio {
-			grid-column: 1 / -1;
-		}
-
-		.index-card {
-			grid-column: 2;
-			grid-row: 2;
-			margin-top: -1rem;
-		}
-	}
-
-	/* Wide screens: the card is filed in the open space beside the surname. */
-	@media (min-width: 76rem) {
-		.nameplate {
-			grid-row: 1;
-		}
-
-		.date-stamp {
-			right: -0.5rem;
-		}
-
-		.index-card {
-			grid-row: 1;
-			align-self: end;
-			margin: 0 0 calc(var(--space-2) + 1.5rem);
-			z-index: 1;
-		}
-	}
-
-	/* ---------- Entrance sequence: rules draw, the name is set, the card is filed, the stamp lands ---------- */
-	@media (prefers-reduced-motion: no-preference) {
-		.nameplate {
-			animation: rule-in 700ms var(--ease-out) both;
-		}
-
-		.nameplate .line > span {
-			animation: set-line 900ms var(--ease-out) both;
-			animation-delay: calc(120ms + var(--i) * 130ms);
-		}
-
-		.cover-copy,
-		.folio {
-			animation: rise 700ms var(--ease-out) 520ms both;
-		}
-
-		.index-card {
-			animation: file-card 900ms var(--ease-out) 380ms both;
-		}
-
-		.date-stamp {
-			animation: thump 520ms cubic-bezier(0.3, 0, 0.2, 1) 1650ms both;
-		}
-
-		.cover::before {
-			animation: fade 1200ms ease-out both;
-		}
-	}
-
-	@keyframes rule-in {
-		from {
-			border-bottom-color: transparent;
-		}
-	}
-
-	@keyframes set-line {
-		from {
-			translate: 0 105%;
-		}
-	}
-
-	@keyframes rise {
-		from {
-			opacity: 0;
-			translate: 0 14px;
-		}
-	}
-
-	@keyframes file-card {
-		from {
-			opacity: 0;
-			translate: 40px 30px;
-			rotate: 6deg;
-		}
-	}
-
-	@keyframes thump {
-		0% {
-			opacity: 0;
-			scale: 2.4;
-			filter: blur(4px);
-		}
-		60% {
-			opacity: 1;
-			scale: 0.92;
-			filter: blur(0);
-		}
-		100% {
-			opacity: 1;
-			scale: 1;
-		}
-	}
-
-	@keyframes fade {
-		from {
-			opacity: 0;
-		}
-	}
-
-	/* ---------- Docket layout: filing rail plus the records ---------- */
-	.docket-layout {
-		max-width: var(--max);
-		margin-inline: auto;
-	}
-
-	main {
-		min-width: 0;
-	}
-
-	.rail {
-		position: sticky;
-		top: 0;
-		z-index: 5;
-		background: var(--paper);
-		border-bottom: 1px solid var(--rule);
-	}
-
-	.rail ol {
-		display: flex;
-		gap: 0.25rem;
-		overflow-x: auto;
-		scrollbar-width: none;
-		padding: 0.5rem var(--gutter) 0;
-	}
-
-	.rail a {
-		display: flex;
-		align-items: baseline;
-		gap: 0.5rem;
-		padding: 0.5rem 0.8rem 0.45rem;
-		white-space: nowrap;
-		text-decoration: none;
-		color: var(--on-manila);
-		background: var(--manila);
-		border-radius: 0.4rem 0.4rem 0 0;
-		font-weight: 700;
-		font-stretch: 85%;
-		font-size: 0.92rem;
-		transition: background-color 250ms var(--ease-out), color 250ms var(--ease-out), translate 300ms var(--ease-out);
-	}
-
-	.tab-count {
-		font-family: var(--font-mono);
-		font-size: 0.68rem;
-		font-weight: 400;
-		font-stretch: 80%;
-		font-variant-numeric: tabular-nums slashed-zero;
-	}
-
-	.rail a:hover {
-		background: var(--manila-deep);
-	}
-
-	.rail a[aria-current] {
-		background: var(--blue);
-		color: var(--on-blue);
-	}
-
-	@media (min-width: 64rem) {
-		.docket-layout {
-			display: grid;
-			grid-template-columns: 11.5rem minmax(0, 1fr);
-		}
-
-		.rail {
-			align-self: start;
-			top: 1.5rem;
-			margin-top: clamp(3rem, 7vw, 6rem);
-			padding-left: var(--gutter);
-			background: none;
-			border: 0;
-		}
-
-		.rail ol {
-			flex-direction: column;
-			gap: 0.35rem;
-			padding: 0;
-			overflow: visible;
-		}
-
-		/* Side-cut tabs: they face the records and step out when their section is open. */
-		.rail a {
-			justify-content: space-between;
-			border-radius: 0 0.45rem 0.45rem 0;
-			padding: 0.7rem 0.8rem 0.65rem;
-		}
-
-		.rail a:hover {
-			translate: 4px 0;
-		}
-
-		.rail a[aria-current] {
-			translate: 12px 0;
-		}
-	}
-
-	/* ---------- Now: open files as ruled index cards ---------- */
-	.cards {
-		display: grid;
-		gap: var(--space-3);
-	}
-
-	.card {
-		--line: 1.75rem;
-		padding: 0.85rem 1.25rem var(--line);
-		color: var(--on-manila);
-		background: var(--manila);
-		rotate: var(--tilt);
-		box-shadow: var(--shadow);
-		transition: rotate 400ms var(--ease-out), box-shadow 300ms var(--ease-out);
-	}
-
-	.card:hover,
-	.card:focus-within {
-		rotate: 0deg;
-		box-shadow: var(--shadow-lift);
-	}
-
-	.card h3 {
-		padding-bottom: 0.55rem;
-		border-bottom: 2px solid var(--card-margin);
-		font-size: 1.35rem;
-		line-height: 1.05;
-	}
-
-	.card h3 a {
-		color: var(--on-manila);
-		display: inline-block;
-		padding-block: 0.15rem;
-	}
-
-	/* Ruled index-card lines, set on the paragraph so every line of text sits on one. */
-	.card p {
-		font-size: 1rem;
-		line-height: var(--line);
-		background: repeating-linear-gradient(to bottom, transparent 0 calc(var(--line) - 1px), var(--card-line) calc(var(--line) - 1px) var(--line));
-	}
-
-	@media (min-width: 40rem) {
-		.cards {
-			grid-template-columns: repeat(2, minmax(0, 1fr));
-			gap: var(--space-4);
-		}
-
-		/* Three cards: the third takes the full row rather than sitting alone in a column. */
-		.cards > li:nth-child(3):last-child {
-			grid-column: 1 / -1;
-		}
-	}
-
-	/* ---------- Records: the folder drawer and the register ---------- */
-	.drawer {
-		display: grid;
-		gap: var(--space-4);
-		margin-top: var(--space-2);
-	}
-
-	.sub {
-		margin: var(--space-5) 0 var(--space-2);
-		font-size: clamp(1.6rem, 3vw, 2.2rem);
-		font-stretch: 70%;
-		text-transform: uppercase;
-	}
-
-	/* ---------- Capabilities: the cross-index ---------- */
-	.xindex table {
-		width: 100%;
-		border-collapse: collapse;
-	}
-
-	.xindex th,
-	.xindex td {
-		text-align: left;
-		vertical-align: top;
-	}
-
-	.xindex thead th {
-		padding: 0 0 0.6rem;
-		border-bottom: 2px solid var(--ink);
-		font-family: var(--font-mono);
-		font-size: 0.7rem;
-		font-stretch: 85%;
-		font-weight: 500;
-		color: var(--ink-soft);
-		vertical-align: bottom;
-	}
-
-	.rec-col {
-		width: 3.4rem;
-		text-align: center;
-	}
-
-	.rec-col .rec-no {
-		display: block;
-		font-weight: 700;
-		color: var(--ink);
-	}
-
-	.rec-col .rec-name {
-		display: inline-block;
-		writing-mode: vertical-rl;
-		rotate: 180deg;
-		margin-bottom: 0.4rem;
-		white-space: nowrap;
-	}
-
-	.rec-col,
-	.mark {
-		border-left: 1px solid var(--rule);
-	}
-
-	.rec-col {
-		display: none;
-	}
-
-	.xindex tbody tr {
-		border-bottom: 1px solid var(--rule);
-		transition: background-color 200ms var(--ease-out);
-	}
-
-	.area {
-		padding: 1rem 1.25rem 1rem 0;
-		font-weight: 400;
-	}
-
-	.area-name {
-		display: block;
-		font-size: clamp(1.3rem, 2.2vw, 1.65rem);
-		font-weight: 800;
-		font-stretch: 75%;
-		line-height: 1.05;
-	}
-
-	.area-line {
-		display: block;
-		margin-top: 0.3rem;
-		max-width: 60ch;
-		color: var(--ink-soft);
-		font-size: 0.98rem;
-	}
-
-	.evidence {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 0 1rem;
-		margin-top: 0.35rem;
-		font-family: var(--font-mono);
-		font-size: 0.75rem;
-		font-stretch: 85%;
-	}
-
-	.mark {
-		display: none;
-		padding: 0;
-		text-align: center;
-		vertical-align: middle;
-	}
-
-	/* A punched registry mark; the whole cell is the hit area. */
-	.mark a {
-		display: grid;
-		place-items: center;
-		min-height: 3rem;
-		height: 100%;
-	}
-
-	.mark a::before {
-		content: '';
-		width: 0.95rem;
-		height: 0.95rem;
-		background: var(--link);
-		transition: scale 200ms var(--ease-out);
-	}
-
-	.mark a:hover::before,
-	.mark a:focus-visible::before {
-		scale: 1.35;
-	}
-
-	@media (min-width: 52rem) {
-		.rec-col,
-		.mark {
-			display: table-cell;
-		}
-
-		.chips {
-			display: none;
-		}
-
-		.xindex tbody tr:hover {
-			background: color-mix(in oklch, var(--manila) 45%, transparent);
-		}
-
-		/* Crosshair: hovering a mark also lights its record column. */
-		.xindex table:has(td:nth-child(2):hover) :is(td, th):nth-child(2),
-		.xindex table:has(td:nth-child(3):hover) :is(td, th):nth-child(3),
-		.xindex table:has(td:nth-child(4):hover) :is(td, th):nth-child(4),
-		.xindex table:has(td:nth-child(5):hover) :is(td, th):nth-child(5),
-		.xindex table:has(td:nth-child(6):hover) :is(td, th):nth-child(6),
-		.xindex table:has(td:nth-child(7):hover) :is(td, th):nth-child(7),
-		.xindex table:has(td:nth-child(8):hover) :is(td, th):nth-child(8),
-		.xindex table:has(td:nth-child(9):hover) :is(td, th):nth-child(9),
-		.xindex table:has(td:nth-child(10):hover) :is(td, th):nth-child(10) {
-			background: color-mix(in oklch, var(--manila) 45%, transparent);
-		}
-
-		@media (prefers-reduced-motion: no-preference) {
-			@supports (animation-timeline: view()) {
-				.xindex tbody tr .mark a::before {
-					animation: punch linear both;
-					animation-timeline: view();
-					animation-range: entry 30% cover 35%;
-				}
-			}
-		}
-	}
-
-	@keyframes punch {
-		from {
-			scale: 0;
-			rotate: 45deg;
-		}
-	}
-
-	/* ---------- Public sector: notices on the blue field ---------- */
-	.notices {
-		display: grid;
-		gap: 0;
-	}
-
-	.notice {
-		display: grid;
-		gap: 0.5rem;
-		align-content: start;
-		padding-block: var(--space-3);
-		border-top: 1px solid var(--rule);
-	}
-
-	.notice h3 {
-		font-size: clamp(1.5rem, 2.8vw, 2.1rem);
-		font-stretch: 70%;
-		text-transform: uppercase;
-	}
-
-	.notice p {
-		color: var(--on-blue);
-	}
-
-	@media (min-width: 40rem) {
-		.notices {
-			grid-template-columns: repeat(2, minmax(0, 1fr));
-			column-gap: var(--space-4);
-		}
-	}
-
-	/* ---------- Involvement: an appendix set in two columns ---------- */
-	.appendix li {
-		display: grid;
-		gap: 0.35rem;
-		padding-block: var(--space-2);
-		border-top: 1px solid var(--rule);
-	}
-
-	.appendix h3 {
-		font-size: 1.2rem;
-		line-height: 1.15;
-	}
-
-	.appendix h3 a {
-		display: inline-block;
-		padding-block: 0.15rem;
-	}
-
-	.appendix .education {
-		border-top: 2px solid var(--ink);
-	}
-
-	@media (min-width: 40rem) {
-		.appendix li {
-			grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
-			gap: var(--space-3);
-		}
-	}
-
-	/* ---------- Footer: end of record ---------- */
-	.site-footer {
-		background: var(--ink);
-		color: var(--paper);
-		--link: var(--paper);
-		padding: var(--space-5) var(--gutter) var(--space-3);
-	}
-
-	.site-footer > * {
-		max-width: var(--max);
-		margin-inline: auto;
-	}
-
-	.site-footer .meta {
-		color: color-mix(in oklch, var(--paper) 72%, var(--ink));
-	}
-
-	.end {
-		text-transform: uppercase;
-		letter-spacing: 0.2em;
-	}
-
-	.mail {
-		margin-top: var(--space-2);
-		font-size: clamp(1.45rem, 6.4vw, 5rem);
-		font-weight: 850;
-		font-stretch: 64%;
-		line-height: 1;
-		overflow-wrap: anywhere;
-	}
-
-	.mail a {
-		text-decoration-thickness: 2px;
-		text-underline-offset: 0.12em;
-	}
-
-	.mail a:hover {
-		text-decoration-thickness: 5px;
-	}
-
-	.footer-row {
-		display: flex;
-		flex-wrap: wrap;
-		justify-content: space-between;
-		align-items: baseline;
-		gap: 0.5rem 2rem;
-		margin-top: var(--space-4);
-		padding-top: var(--space-2);
-		border-top: 1px solid color-mix(in oklch, var(--paper) 30%, var(--ink));
-	}
-</style>
