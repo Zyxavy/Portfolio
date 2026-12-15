@@ -155,6 +155,7 @@ export const records: Record[] = [
 			['Reserving credits', 'Customers buy credits through PayMongo QRPH. Postgres reserves credits when a run starts so two runs cannot spend the same balance. The worker charges each run just before the first attempt. Selectory releases any unused reservation when the run ends.'],
 			['Waiting for review', 'FastAPI returns a run ID after it queues the work. The dashboard uses that ID to check progress after a refresh. If the saved attempt expires, Postgres keeps the history but the worker cannot resume the run.'],
 			['Handling retries', 'If the dashboard repeats a start request with the same key, FastAPI can return the active run. If Cloud Tasks delivers a phase twice, a Redis lock helps prevent both workers from running it at once.'],
+			['Choosing when to call a model', 'The worker reuses verified answers and confirmed image matches. For unresolved questions, optional course retrieval can add cited passages to the prompt. feedback stays separate from model predictions.'],
 			['Model failures', 'Workers share provider cooldowns through Redis. If one provider hits a limit, other workers can skip it and try the next available model.'],
 		],
 		links: [{ label: 'Live site', href: 'https://selectory.uk' }],
