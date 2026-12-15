@@ -1,12 +1,15 @@
 ---
+import Chapter from './Chapter.astro';
 import { systems } from '../data/systems';
 
+const gear = 'M10 2H14L15 5L18 4L21 7L19 10L22 11V14L19 15L20 18L17 21L14 19L13 22H10L9 19L6 20L3 17L5 14L2 13V10L5 9L4 6L7 3L10 5Z M16 12A4 4 0 1 1 8 12A4 4 0 1 1 16 12';
 const icons = {
   screen: 'M2 3H22V17H2Z M12 17V21M7 21H17',
   phone: 'M6 2H18V22H6Z M10 5H14M11 19H13',
   api: 'M12 1L22 7V17L12 23L2 17V7Z M9 9L6 12L9 15 M15 9L18 12L15 15M13 8L11 16',
   queue: 'M3 4H16V8H3Z M3 12H16V16H3Z M3 20H16 M19 6H22V14H19',
-  worker: 'M10 2H14L15 5L18 4L21 7L19 10L22 11V14L19 15L20 18L17 21L14 19L13 22H10L9 19L6 20L3 17L5 14L2 13V10L5 9L4 6L7 3L10 5Z M16 12A4 4 0 1 1 8 12A4 4 0 1 1 16 12',
+  worker: gear,
+  workers: gear,
   ai: 'M10 3Q11 12 19 13Q11 14 10 22Q9 14 1 13Q9 12 10 3Z M19 2V8M16 5H22',
   logs: 'M3 3V21H22M7 16V11M12 16V5M17 16V9M22 16V3',
   file: 'M5 2H14L20 8V22H5Z M14 2V8H20M9 12H16M9 16H16',
@@ -18,77 +21,131 @@ const icons = {
 };
 ---
 <div class="systems">
-  <h2>System Designs</h2>
+  <h2><Chapter title="System designs" /></h2>
   <nav aria-label="System designs" class="switcher">
     {systems.map(s => <a href={'#design-' + s.id}>{s.name}</a>)}
   </nav>
-  {systems.map(s => (
-    <article id={'design-' + s.id} class="blueprint">
-      <h3>{s.name}</h3>
-      <div class="routes" role="group" aria-label={'Highlight a path in ' + s.name} hidden>
-        {['Overview', ...s.routes.map(([name]) => name)].map((label,i) =>
-          <button type="button" aria-pressed={i === 0}>{label}</button>)}
-      </div>
-      <p class="description" aria-live="polite">{s.summary}</p>
-      <button class="zoom" type="button" aria-pressed="false" hidden>Enlarge diagram</button>
-      <div class="drawing" role="region" aria-label={s.name + ' system diagram'}>
-        <svg viewBox={`-10 0 1140 ${s.height}`} aria-hidden="true">
-          <defs>
-            <marker id={s.id+'-tip'} viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
-              <path d="M0 0L10 5L0 10Z" fill="var(--red)"/>
-            </marker>
-          </defs>
-          {s.zones.map(([label,x,y,w,h]) => <g class="zone">
-            <rect x={x} y={y} width={w} height={h} rx="17"/>
-            <text x={x+20} y={y+5}>{label}</text>
-          </g>)}
-          {s.routes.map(([,,links],i) => <g class="edges" data-route={i+1}>
-            {links.map(([,,,d,kind],j) => <>
-              <path class={kind} d={d} marker-end={`url(#${s.id}-tip)`}/>
-              <path class="pulse" d={d} pathLength="1" style={`animation-delay:${j*360}ms`}/>
-            </>)}
-          </g>)}
-          {s.nodes.map(([label,sub,shape,x,y],n) => (
-            <g transform={`translate(${x} ${y})`} class={'node '+shape}
-              data-node={s.routes.flatMap(([,,links],i) => links.some(([a,,b]) => a===n || b===n) ? [i+1] : []).join(' ')}>
-              {shape==='db' ? <>
-                <path class="box" d="M-100 -40V40C-100 60 100 60 100 40V-40Z"/>
-                <ellipse class="box" cy="-40" rx="100" ry="15"/>
-              </> : <>
-                <rect class="box" x="-112" y="-44" width="224" height="88" rx="10"/>
-                <path class="glyph" d={icons[shape]} transform="translate(-96 -16) scale(1.33)"/>
-              </>}
-              <g text-anchor={shape==='db'?'middle':'start'} transform={shape==='db'?'translate(0 10)':'translate(-50 0)'}>
-                <text y="-4">{label}</text>
-                <text class="sub" y="19">{sub}</text>
+  {systems.map(project => (
+    <article id={'design-' + project.id} class="blueprint">
+      <h3>{project.name}</h3>
+      {project.views && <div class="views" role="group" aria-label="Architecture view" hidden>
+        {[project, ...project.views].map((view,i) =>
+          <button type="button" aria-controls={'panel-'+view.id} aria-pressed={i===0}>
+            {i ? view.name : 'Overview'}
+          </button>)}
+      </div>}
+      {[project, ...(project.views ?? [])].map(s => (
+      <div class:list={['diagram-panel', { architecture: !!project.views }]} id={'panel-'+s.id}>
+        {project.views && <h3>{s === project ? 'Overview' : s.name + ' architecture'}</h3>}
+        <div class="routes" role="group" aria-label={'Highlight a path in ' + s.name} hidden>
+          {[project.views ? 'All paths' : 'Overview', ...s.routes.map(([name]) => name)].map((label,i) =>
+            <button type="button" aria-pressed={i === 0} class:list={{scenario:s.routes[i-1]?.[3]}}>
+              {s.routes[i-1]?.[3] && <span>Scenario</span>}{label}
+            </button>)}
+        </div>
+        <div class="playback" hidden>
+          <button type="button" class="play">Pause</button>
+          <button type="button" class="replay">Replay</button>
+        </div>
+        <p class="description" aria-live="polite">{s.summary}</p>
+        <div class="drawing">
+          <div class="controls">
+            <div class="tools" hidden>
+              <span class="guide">Select a node to inspect it</span>
+              <button class="expand" type="button">Fullscreen</button>
+              <div role="group" aria-label="Zoom">
+                <button type="button" data-action="-" aria-label="Zoom out">−</button>
+                <output aria-label="Diagram zoom">100%</output>
+                <button type="button" data-action="+" aria-label="Zoom in">+</button>
+                <button type="button" data-action="0" aria-label="Fit diagram">Fit</button>
+              </div>
+              <div role="group" aria-label="Pan">
+                {['left','up','down','right'].map((dir,i) =>
+                  <button type="button" data-action={dir} aria-label={'Pan '+dir}>{'←↑↓→'[i]}</button>)}
+              </div>
+              <button class="minimize" type="button" aria-expanded="true" aria-controls={'map-'+s.id}>Minimize</button>
+            </div>
+            <div class="inspector" hidden>
+              <div role="status"><strong></strong><span></span></div>
+              <button type="button" aria-label="Close node details">×</button>
+            </div>
+          </div>
+          <div class="stage">
+          <div class="viewport" id={'map-'+s.id} style={`aspect-ratio:1140 / ${s.height}`} role="region" aria-label={s.name + ' system diagram. Plus and minus zoom, zero fits, arrow keys pan.'}>
+          <svg viewBox={`-10 0 1140 ${s.height}`} role="group" aria-label={s.name+" components"}>
+            <defs>
+              <marker id={s.id+'-tip'} viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                <path d="M0 0L10 5L0 10Z" fill="var(--red)"/>
+              </marker>
+            </defs>
+            {s.zones.map(([label,x,y,w,h]) => <g class="zone">
+              <rect x={x} y={y} width={w} height={h} rx="17"/>
+              <text x={x+20} y={y+5}>{label}</text>
+            </g>)}
+            {s.routes.map(([,,links],i) => <g class="edges" data-route={i+1}>
+              {links.map(([,,,d,kind,caption],j) => <>
+                <path class={kind} d={d} marker-end={`url(#${s.id}-tip)`}/>
+                {caption && <text class="edge-label" x={caption[1]} y={caption[2]} text-anchor="middle">{caption[0]}</text>}
+                <path class="pulse" d={d} pathLength="1" style={`animation-delay:${j*950}ms`}/>
+              </>)}
+            </g>)}
+            {s.nodes.map(([label,sub,shape,x,y,detail],n) => (
+              <g transform={`translate(${x} ${y})`} class={'node '+shape}
+                data-label={label + ', ' + sub} data-info={detail}
+                data-node={s.routes.flatMap(([,,links],i) => links.some(([a,,b]) => a===n || b===n) ? [i+1] : []).join(' ')}>
+                {shape==='db' ? <>
+                  <path class="box" d="M-100 -40V40C-100 60 100 60 100 40V-40Z"/>
+                  <ellipse class="box" cy="-40" rx="100" ry="15"/>
+                </> : <>
+                  {shape==='workers' &&
+                    <rect class="box" x="-104" y="-52" width="224" height="88" rx="10"/>}
+                  {project.views && shape==='file' ?
+                    <path class="box" d="M-112 -44H92L112 -24V44H-112Z M92 -44V-24H112"/> :
+                    <rect class="box" x="-112" y="-44" width="224" height="88" rx="10"/>}
+                  <path class="glyph" d={icons[shape]} transform="translate(-96 -16) scale(1.33)"/>
+                </>}
+                <g text-anchor={shape==='db'?'middle':'start'} transform={shape==='db'?'translate(0 10)':'translate(-50 0)'}>
+                  <text y="-4">{label}</text>
+                  <text class="sub" y="19">{sub}</text>
+                </g>
               </g>
-            </g>
-          ))}
-        </svg>
-        <div class="key">
-          <span>Direct flow</span>
-          {s.routes.some(([,,edges]) => edges.some(edge=>edge[4]==='async')) && <span class="async">Asynchronous</span>}
-          {s.id==='selectory' && <span class="optional">Optional</span>}
-          {s.nodes.some(node => node[2] === 'db') && <span class="store">Datastore</span>}
-          <span class="boundary">System boundary</span>
+            ))}
+          </svg>
+          </div>
+          <div class="mini" hidden aria-hidden="true">
+            <svg viewBox={`-10 0 1140 ${s.height}`}>
+              {s.nodes.map(([,,,x,y]) => <rect x={x-104} y={y-42} width="208" height="84" rx="12"/>)}
+            </svg>
+            <span></span>
+          </div>
+          </div>
+          <div class="key">
+            <span>Direct flow</span>
+            {s.routes.some(([,,edges]) => edges.some(edge=>edge[4]==='async')) && <span class="async">Asynchronous</span>}
+            {s.routes.some(([,,edges]) => edges.some(edge=>edge[4]==='optional')) && <span class="optional">Optional</span>}
+            {s.nodes.some(node => node[2] === 'db') && <span class="store">Datastore</span>}
+            <span class="boundary">System boundary</span>
+          </div>
+        </div>
+        <div class="paths">
+          {s.routes.map(([name,description,links],i) => <div data-step={i+1}>
+            <h4>{name}</h4>
+            <p>{description}</p>
+            <ul>{links.map(([a,action,b,,kind]) =>
+              <li><svg viewBox="0 0 24 24" aria-hidden="true"><path class="glyph" d={icons[s.nodes[a][2]]}/></svg>
+                <div><strong>{s.nodes[a][0]} → {s.nodes[b][0]}</strong>
+                  <span>{action}{kind === 'async' ? ' · async' : kind === 'optional' ? ' · optional' : ''}</span></div>
+              </li>)}</ul>
+          </div>)}
         </div>
       </div>
-      <div class="paths">
-        {s.routes.map(([name,description,links],i) => <div data-step={i+1}>
-          <h4>{name}</h4>
-          <p>{description}</p>
-          <ul>{links.map(([a,action,b,,kind]) =>
-            <li><svg viewBox="0 0 24 24" aria-hidden="true"><path class="glyph" d={icons[s.nodes[a][2]]}/></svg>
-              <div><strong>{s.nodes[a][0]} → {s.nodes[b][0]}</strong>
-                <span>{action}{kind === 'async' ? ' · async' : kind === 'optional' ? ' · optional' : ''}</span></div>
-            </li>)}</ul>
-        </div>)}
-      </div>
-      <a href={'#record-'+s.id}>Read {s.name} engineering notes ↑</a>
+      ))}
+      <a href={'#record-'+project.id}>Read {project.name} engineering notes ↑</a>
     </article>
   ))}
 </div>
 <script>
+  import { setupProject, setupViewer } from "./diagramViewer";
   const root = document.querySelector<HTMLElement>('.systems')!;
   const designs = [...root.querySelectorAll<HTMLElement>('.blueprint')];
   const choices = root.querySelectorAll<HTMLAnchorElement>('.switcher a');
@@ -104,24 +161,16 @@ const icons = {
     root.classList.add('ready');
     if (selected && scroll) root.scrollIntoView();
   }
-  for (const design of designs) {
-    const zoom = design.querySelector<HTMLButtonElement>('.zoom')!;
-    const drawing = design.querySelector<HTMLElement>('.drawing')!;
-    zoom.hidden = false;
-    zoom.addEventListener('click', () => {
-      const large = drawing.classList.toggle('large');
-      zoom.setAttribute('aria-pressed', String(large));
-      zoom.textContent = large ? 'Fit diagram to screen' : 'Enlarge diagram';
-      if (large) drawing.setAttribute('tabindex', '0');
-      else drawing.removeAttribute('tabindex');
-    });
+  for (const project of designs) setupProject(project);
+  for (const design of root.querySelectorAll<HTMLElement>('.diagram-panel')) {
+    const viewer = setupViewer(design);
     const description = design.querySelector('.description')!;
     const overview = description.textContent;
     const controls = design.querySelector<HTMLElement>('.routes')!;
     controls.hidden = false;
     const buttons = controls.querySelectorAll('button');
-    buttons.forEach((button, i) => button.addEventListener('click', event => {
-      design.classList.toggle('motion', event.detail > 0);
+    buttons.forEach((button, i) => button.addEventListener('click', () => {
+      viewer.reset();
       buttons.forEach(item => item.setAttribute('aria-pressed', String(item === button)));
       description.textContent = i ? design.querySelector(`[data-step="${i}"] p`)!.textContent : overview;
       for (const edge of design.querySelectorAll<SVGGElement>('.edges')) {
@@ -134,6 +183,7 @@ const icons = {
       for (const step of design.querySelectorAll<HTMLElement>('[data-step]')) {
         step.hidden = i !== 0 && step.dataset.step !== String(i);
       }
+      if (i) viewer.trace();
     }));
   }
   for (const link of choices) {
@@ -148,8 +198,37 @@ const icons = {
   selectDesign();
 </script>
 <style>
+  .views:not([hidden]) {
+    display:flex; flex-wrap:wrap; gap:6px; margin:20px 0 14px;
+    border-bottom:var(--line);
+  }
+  .views button { font:clamp(17px,1.6vw,22px) Georgia,serif; padding:10px 16px; color:var(--ink); }
+  .views button[aria-pressed=true] { color:var(--red); box-shadow:inset 0 -3px var(--red); }
+  .views button:hover { color:var(--red); }
+  .views button::after { content:none; }
+  .routes .scenario { border-style:dashed; }
+  .scenario span { margin-right:8px; font: .75rem "Martian Mono Variable",monospace; }
+  .edge-label {
+    font:500 15px 'Archivo Variable',sans-serif; fill:#4e3626;
+    paint-order:stroke; stroke:#faedd9; stroke-width:7; stroke-linejoin:round;
+  }
+  .architecture .edges.selected .edge-label { fill:var(--red); font-weight:700; }
+  .architecture .edges:not(.selected) path:not(.pulse) { stroke:#765847; }
+  .architecture .node.file { color:#835321; }
+  .architecture .file .box { fill:#fff0ce; }
+  .architecture .workers .box, .architecture .worker .box, .architecture .audio .box, .architecture .queue .box { fill:#f6edf2; }
+  .architecture .db .box { fill:#ecf2e6; }
+  .architecture .screen .box, .architecture .phone .box, .architecture .api .box { fill:#e9f2f0; }
+  .architecture .node[aria-pressed=true] .box { fill:#ffdfbe; }
+  @media(max-width:600px) {
+    .views:not([hidden]) { display:grid; grid-template-columns:repeat(3,1fr); gap:0; }
+    .views button { padding:8px 2px; font-size:.96rem; min-height:44px; }
+    .architecture .description { margin-bottom:12px; }
+    .architecture .drawing { margin-top:12px; }
+    .architecture .routes button { padding:9px 10px; }
+  }
   .systems { scroll-margin-top: 24px; }
-  h2 { margin-bottom: .45em; }
+  h2 { margin: .35em 0 .75em; }
   .switcher, .routes:not([hidden]), .key { display:flex; flex-wrap:wrap; gap: 6px 28px; }
   .switcher { border-block:var(--line); gap: 0 clamp(20px,5vw,80px); }
   .switcher a {
@@ -160,20 +239,59 @@ const icons = {
     border-bottom: 2px solid transparent;
   }
   .switcher a[aria-current], .switcher a:hover { color: var(--red); border-color: currentColor; }
-  .routes { margin-top: 16px; }
-  .routes button { font-size: .98rem; color: var(--ink); border-color: transparent; }
-  .routes button[aria-pressed=true] { color: var(--red); border-color: currentColor; }
-  .routes button[aria-pressed=true]::after { transform:none; }
-  .routes button[aria-pressed=false]:not(:hover)::after { opacity:0; }
+  .routes:not([hidden]) { margin-top:20px; gap:8px; }
+  .routes button {
+    padding:10px 16px;
+    border:1px solid #88202a70;
+    font-size:.94rem;
+    border-radius:4px;
+    background:#fff9ed73;
+  }
+  .routes button[aria-pressed=true] { color:#fff8eb; background:var(--red); border-color:var(--red); }
+  .routes button::after { content:none; }
+  .routes button[aria-pressed=false]:hover { border-color:var(--red); background:#88202a12; }
   .description { max-width: 86ch; margin: 16px 0 24px; min-height: 4.8em; }
   .drawing {
-    background: radial-gradient(#60442830 .8px, transparent 1px) center / 18px 18px;
-    padding: 14px 0;
-    border-block: var(--line);
-    margin-bottom: 18px;
+    position:relative;
+    margin: 32px 0 20px;
+    background: linear-gradient(90deg,#6e42191c, transparent 3%, transparent 97%, #6e42191c), #fff7e550;
+    border-inline: 1px solid #543b2459;
   }
-  .drawing svg { display:block; width:100%; }
-  .zoom { display:none; }
+  .drawing::before, .drawing::after {
+    content:"";
+    display:block;
+    margin-inline:-10px;
+    height:12px;
+    border-radius:3px;
+    background: linear-gradient(90deg,#231912 1%,#aa824a 1% 1.4%, transparent 1.4% 98.6%,#aa824a 98.6% 99%,#231912 99%),
+      linear-gradient(#483424,#8c7052 28%,#5f4732 58%,#352319);
+  }
+  .viewport { width:100%; overflow:auto; scrollbar-width:thin; scrollbar-color:#926b48 transparent; }
+  .viewport.enlarged { cursor:grab; user-select:none; }
+  .viewport.enlarged:active { cursor:grabbing; }
+  .viewport.compact { aspect-ratio:auto !important; }
+  .viewport svg { display:block; margin-inline:auto; width:100%; max-width:none; }
+  .tools:not([hidden]), .tools div { display:flex; align-items:center; }
+  .tools:not([hidden]) {
+    justify-content:flex-end; padding:8px 14px; gap:6px 18px; flex-wrap:wrap;
+    border-bottom:var(--line);
+  }
+  .guide { flex:1; min-width:135px; margin-right:auto; font-size:.88rem; color:#5e4734; }
+  .tools div { gap:4px; }
+  .tools button {
+    padding:0 6px; min-width:38px; min-height:38px;
+    font-size:1.18rem; border:1px solid #88202a66; border-radius:4px;
+    background:#fff9ed85;
+  }
+  .tools button::after { content:none; }
+  .tools button:disabled { opacity:.38; cursor:default; }
+  .tools button:enabled:hover { background:#88202a10; }
+  .tools [data-action="0"], .tools .minimize { font-size:.92rem; }
+  .tools .minimize, .tools .expand { padding-inline:10px; font-size:.92rem; }
+  .folded .tools div, .folded .expand, .folded .inspector, .folded .stage, .folded .playback, .folded .guide, .folded .viewport, .folded .key, .folded .paths { display:none; }
+  .folded .tools::before { content:'Diagram minimized'; margin-right:auto; font:italic 1rem Georgia,serif; }
+  .folded .tools:not([hidden]) { justify-content:space-between; }
+  output { font: 12px "Martian Mono Variable",monospace; text-align:center; min-width:6ch; }
   .zone rect { fill:#78552a06; stroke:#695138; stroke-width:1.3; stroke-dasharray:6 5; }
   .zone text {
     fill:#5d4734; font:500 14px 'Martian Mono Variable',monospace;
@@ -181,7 +299,7 @@ const icons = {
   }
   .node { color:#2d4e58; }
   .node.db { color:#36593c; }
-  .worker,.ai,.audio { color:#65426c; }
+  .worker,.workers,.ai,.audio { color:#65426c; }
   .logs,.check,.queue { color:var(--red); }
   .box { fill:#fcf1df; stroke:currentColor; stroke-width:1.7; }
   .glyph { stroke:currentColor; fill:none; stroke-width:1.6; stroke-linecap:round; stroke-linejoin:round; }
@@ -191,9 +309,15 @@ const icons = {
   .edges .async { stroke-dasharray:7 4; }
   .edges .optional { stroke-dasharray:2 4; }
   .edges.muted { opacity:.14; }
-  .node.muted { opacity:.53; }
+  .node.muted .box { stroke-opacity:.42; }
+  .node.muted .glyph { opacity:.6; }
+  .node[role=button] { cursor:pointer; }
+  .node:is(:focus-visible,[aria-pressed=true]) .box { stroke:var(--red); stroke-width:4; stroke-opacity:1; fill:#ffdfbe; }
+  @media (hover:hover) {
+    .node[role=button]:hover .box { stroke:var(--red); stroke-width:3; stroke-opacity:1; }
+  }
   .edges .pulse { display:none; }
-  .key { justify-content:center; padding: 12px; font-size:.91rem; }
+  .key { border-top:var(--line); justify-content:center; padding: 12px; font-size:.91rem; }
   .key span { display:flex; gap:9px; align-items:center; }
   .key span::before { content:''; width:28px; border-top:2px solid var(--red); }
   .key .async::before { border-top-style:dashed; }
@@ -213,26 +337,78 @@ const icons = {
     .ready .paths { position:absolute; height:1px; width:1px; overflow:hidden; clip-path:inset(50%); }
   }
   @media (max-width:960px) {
-    .zoom:not([hidden]) { display:inline-block; margin-bottom:14px; font-size:.94rem; }
-    .drawing.large { overflow-x:auto; }
-    .drawing.large svg { min-width:980px; }
+    .guide { display:none; }
+    .tools:not([hidden]) { justify-content:center; gap:6px 10px; padding:8px; }
+    .tools button { min-width:41px; min-height:42px; }
     .key { justify-content:flex-start; padding:8px 0; gap:6px 16px; font-size:.8rem; }
     .description { min-height:0; }
-    .routes:not([hidden]) { gap:0 18px; }
+    .routes:not([hidden]) { gap:8px; }
   }
   @media (max-width:600px) {
+    .viewport.enlarged { aspect-ratio:auto !important; max-height:min(60vw, 300px); }
     .switcher { display:grid; grid-template-columns:1fr 1fr; }
     .switcher a { padding-block:10px; }
   }
+  .stage { position:relative; }
+  .mini {
+    position:absolute; right:16px; bottom:16px; width:clamp(76px,13%,165px);
+    background:#faf0dff5; border:1px solid #735845; pointer-events:none;
+    box-shadow:0 3px 10px #42240826;
+  }
+  .mini svg { display:block; width:100%; fill:#76564366; }
+  .mini span { position:absolute; inset:0 auto auto 0; background:#ad2f3220; border:2px solid var(--red); }
+  .playback:not([hidden]), .inspector:not([hidden]) {
+    display:flex; align-items:center; gap:12px; padding:8px 0;
+  }
+  .playback button, .inspector button { padding:7px 12px; border:1px solid #88202a77; border-radius:4px; font-size:.92rem; }
+  .playback button:disabled { color:#554337; border-color:transparent; cursor:default; }
+  .playback button::after, .inspector button::after { content:none; }
+  .inspector:not([hidden]) { justify-content:space-between; padding:10px 16px; background:#88202a0a; }
+  .inspector button { font-size:20px; }
+  .inspector strong { display:block; color:var(--red); font:1.15rem Georgia,serif; margin-bottom:4px; }
+  .inspector span { display:block; max-width:80ch; line-height:1.45; }
+  .controls {
+    position:sticky;
+    top:0;
+    z-index:2;
+    background:#f9edda var(--paper);
+    box-shadow:0 3px 8px #39221012;
+  }
+  .viewport { scroll-padding:16px; }
+  .folded .inspector:not([hidden]), .folded .playback:not([hidden]) { display:none; }
+  .folded .minimize { display:block; }
+  :global(dialog.viewer-dialog) {
+    width:100%; height:100%; max-width:none; max-height:none; padding:clamp(14px,3vw,42px);
+    border:0; margin:0; background:#faf0df var(--paper); color:var(--ink); overscroll-behavior:contain;
+  }
+  :global(body:has(.viewer-dialog[open])) { overflow:hidden; }
+  :global(.viewer-dialog) .blueprint { max-width:max(900px, 117dvh); margin:auto; }
+  :global(.viewer-dialog) .drawing { margin:12px auto; }
+  @media(min-width:601px) {
+    :global(body:has(header.floating:is(:not(.away),:focus-within,.expanded))) .systems > .blueprint .controls {
+      top:85px;
+    }
+  }
+  :global(.viewer-dialog) .routes { margin-top:0; }
+  :global(.viewer-dialog) .minimize { display:none; }
+  :global(.viewer-dialog) .description { min-height:0; }
+  :global(.viewer-dialog) .viewport.enlarged { max-height:70dvh; }
+  @media(max-width:1100px) { .guide { display:none; } }
+  @media(max-width:600px) {
+    .controls { position:relative; }
+    .tools div[aria-label="Pan"] { order:3; }
+  }
+  @media(max-height:600px) { .controls { position:relative; } }
   @keyframes travel {
     from { stroke-dashoffset:.1; opacity:1; }
     to { stroke-dashoffset:-1; opacity:1; }
   }
   @media (prefers-reduced-motion:no-preference) {
-    .motion .node, .motion .edges { transition:opacity 170ms ease; }
+    .edges { transition:opacity 170ms ease; }
     .motion .edges.selected .pulse {
       display:block; stroke-width:6; stroke-dasharray:.1 1.2; stroke-linecap:round;
-      opacity:0; animation:travel 360ms linear;
+      opacity:0; animation:travel 950ms linear;
     }
+    .motion.paused .edges.selected .pulse { animation-play-state:paused; }
   }
 </style>

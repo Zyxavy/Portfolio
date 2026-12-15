@@ -1,1 +1,12 @@
-﻿<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40"><g transform="rotate(-4 20 20)" fill="#8d2027"><rect x="1" y="1" width="38" height="38" rx="4"/><path stroke="#fff2db" stroke-width="2.5" fill="none" d="M9 16V9H30L10 31H31V24M7 20H33"/></g></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 80">
+  <title>Zyxavy</title>
+  <circle cx="48" cy="31" r="27" fill="#a33330"/>
+  <path fill="#7f2027" d="M23 22Q33 10 50 13L65 9A27 27 0 0 1 29 50L41 27Z"/>
+  <path fill="#fff0db" d="M23 26L63 16L68 23L35 52L69 46L57 57L27 59L22 49L48 29Z"/>
+  <g fill="#211d18">
+    <path d="M3 23L11 20L8 19L28 18L58 13L68 14L73 21L71 25L67 25L53 35L32 54L48 50L57 44L61 47L68 43L78 52L68 51L61 54L51 55L16 68L9 64L8 59L26 45L37 34L51 23L20 29L13 28L10 30Z"/>
+    <path d="M6 56L28 37L36 33L21 46ZM11 16L56 11L29 16ZM16 71L43 61L63 57L31 67ZM36 48L68 25L52 38ZM55 63L74 56L70 60Z"/>
+    <circle cx="8" cy="34" r="2"/><circle cx="4" cy="38" r="1"/><circle cx="45" cy="67" r="1.4"/>
+  </g>
+  <path fill="#fff0db" d="M12 24L42 19L23 23ZM20 58L49 34L32 50ZM34 59L66 50L52 55Z"/>
+</svg>

@@ -1,6 +1,6 @@
 # Ink landscapes and planets
 
-The homepage pairs a Shuǐmò mountain landscape with a crimson Mars and distant Saturn. Keep the left sky quiet for the introduction. The small Z seal identifies Zyxavy and doubles as the favicon.
+The homepage pairs a Shuǐmò mountain landscape with a crimson Mars and distant Saturn. Keep the left sky quiet for the introduction. The brushstroke Z over a crimson sun identifies Zyxavy and doubles as the favicon.
 
 ## Materials and type
 
@@ -19,8 +19,12 @@ Selected work leads with three case studies. Show role, status, summary and one 
 
 The name and work link are readable immediately. Each hero layer waits for its image to decode. Mars rises behind the mountains. System Designs uses SVG service icons, cylindrical datastores and labeled system boundaries. Direct flows use solid arrows, asynchronous handoffs use dashes and optional retrieval uses dots. Each project has its own fragment and selectable paths. On narrow screens, include an expandable diagram and readable text for every connection. Without JavaScript show all four designs. Respect reduced motion throughout.
 
-Keep headings static so the planets blend directly into the paper. Reveal figures and the contact seal once on entry. Pointer presses compress briefly and disclosures ease open and closed. Keyboard activation and direct project links show content immediately.
+Use short vermilion brushstrokes beneath English chapter titles. Plum branches frame the system drawings, bamboo frames About and a flight of birds crosses the landscape between projects. Keep the illustrated planets outside animated text wrappers so they blend into the paper.
 
-Saturn and its six moons share an ellipse with the ink ring. Hover or focus a moon or a named archive entry to highlight its counterpart. Moon links target native disclosures. The named list, project notes and skill evidence remain usable without scripts.
+Animate small elements once on entry using transforms and opacity. Use cached section positions for the sticky navigation and avoid large animated filters. The diagram viewport uses native scrolling for touch and arrow keys. Support mouse dragging, zoom buttons, + and - keys, and 0 to fit. Zoom ranges from 1/1.7 of the fitted width to 500%. Minimize preserves the selected zoom. Show the miniature map from 170%. Keep the same diagram in the fullscreen dialog. Support Enter and Space for inspecting nodes, Escape to leave fullscreen and static route highlights for reduced motion. Leave the wheel available for scrolling. Pointer presses compress briefly and disclosures ease open and closed. Keyboard activation and direct project links show content immediately.
 
-Keep the lake below the archive and contact text, a faint mountain wash behind Community and the eclipse beside Contact. Check 320px, tablet and desktop widths, keyboard navigation, direct project fragments and both motion preferences.
+Skills in practice pairs public/peaks.webp with three filters and linked examples. With scripts disabled, all groups remain visible. Display each repository’s GitHub creation date in UTC, including both repositories in the shared entry.
+
+Saturn and its seven moons share an ellipse with the ink ring. Hover or focus a moon or a named archive entry to highlight its counterpart. Moon links target native disclosures in a single exclusive group. The next project opens as the previous project closes. The named list, project notes and skill evidence remain usable without scripts.
+
+Use the bottom half of public/ink.webp for the archive’s planet and stars, the top left for bamboo and top right for plum. Keep the lake below the contact text, a faint mountain wash behind Community and the eclipse beside Contact. Check 320px, tablet and desktop widths, keyboard navigation, direct project fragments and both motion preferences.

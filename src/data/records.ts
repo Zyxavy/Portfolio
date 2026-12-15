@@ -3,6 +3,7 @@
 export type Status = 'Live' | 'Released' | 'In development' | 'Archived';
 
 export interface Link {
+	created?: string; // GitHub repository creation date in UTC
 	label: string;
 	href: string;
 }
@@ -43,31 +44,36 @@ export interface Experience {
 export const profile = {
 	name: 'Kent Andrew Parejas',
 	handle: 'Zyxavy',
-	intro: 'I build software for local communities, from public service guides to tools that work offline.',
+	intro: 'I build public service guides for my town and checkout software for a local juice stand.',
 	positioning:
-		'CS student at ACLC Tacloban. Based in Palo, Leyte. Ships civic tech, offline-first systems and production SaaS.',
+		'I study computer science at ACLC Tacloban and build software in Palo, Leyte.',
 	email: 'kentandrewparejas@gmail.com',
 	github: 'https://github.com/Zyxavy',
 	linkedin: 'https://www.linkedin.com/in/kent-andrew-parejas-b5736932b/',
-	lastUpdated: '2026-11-16',
+	lastUpdated: '2026-12-15',
 };
 
 export const now: Experience[] = [
 	{
+		title: 'Resolba',
+		detail: 'I\'m designing a way for residents to report public works problems and track how the responsible office responds.',
+		href: '#record-resolba',
+	},
+	{
 		title: 'BetterPalo',
 		detail:
-			'Leading the team behind the community portal and its template for other LGUs.',
+			'I lead the team that maintains Palo\'s service guides and the template other towns can use.',
 		href: '#record-betterpalo',
 	},
 	{
 		title: 'EatSeeTira Business Management System',
 		detail:
-			'Building an offline checkout and inventory system for a juice stand, with a tablet at the counter and a Windows laptop for the back office.',
+			'I\'m building a register for a juice stand. The cashier takes orders on a tablet and the owner checks each shift on a laptop.',
 		href: '#record-eatseetira',
 	},
 	{
 		title: 'Selectory.uk',
-		detail: 'Live with paying users. Currently improving it.',
+		detail: 'I maintain Selectory for paying customers. I use Sentry to match API errors with server logs.',
 		href: '#record-selectory',
 	},
 ];
@@ -77,7 +83,7 @@ export const records: Record[] = [
 		id: 'betterpalo',
 		evidence: { label: 'Read the publishing rules', href: 'https://github.com/BetterPalo/BetterPalo/blob/main/docs/architecture.md' },
 		category: 'Civic technology',
-		insight: 'Our build rejects any guide missing its source, edition, verifier or verification date.',
+		insight: 'Our build rejects any verified guide missing its source, edition, verifier or verification date.',
 		no: '001',
 		name: 'BetterPalo',
 		featured: true,
@@ -86,11 +92,11 @@ export const records: Record[] = [
 		status: 'Live',
 		stack: ['Astro', 'TypeScript', 'Tailwind v4', 'Cloudflare Workers'],
 		summary:
-			'Unofficial, community-run portal for Palo, Leyte’s public services, built from the Citizen’s Charter (RA 11032 layout). Early stage.',
+			'Our volunteer team uses Palo\'s Citizen\'s Charter to explain how residents can apply for public services. The site is unofficial.',
 		points: [
 			['Publishing rules', 'Zod validates the service records before Astro generates pages. Drafts stay in the repository. A guide marked verified must identify its office and document when someone retrieved and checked the source.'],
 			['Search without a server', 'Astro generates English and Filipino pages, then Pagefind indexes the published HTML. Residents can search the static site without a separate search API.'],
-			['Reuse across towns', 'The template keeps local records separate from the page layouts. Another local government can replace Palo’s data without rewriting the directory.'],
+			['Reuse across towns', 'The template keeps local records separate from the page layouts. Another local government can replace Palo\'s data without rewriting the directory.'],
 		],
 		links: [
 			{ label: 'Live site', href: 'https://betterpalo.betterpalogov.workers.dev' },
@@ -100,31 +106,31 @@ export const records: Record[] = [
 	{
 		id: 'eatseetira',
 		category: 'Offline-first systems',
-		insight: 'Every sale leaves a permanent stock record. The system runs locally on a Core i3 laptop with 4 GB of RAM.',
+		insight: 'The back office runs on a Core i3 laptop with 4 GB of memory. If the owner imports a shift twice, the laptop skips sales it already has.',
 		no: '002',
 		name: 'EatSeeTira Business Management System',
 		featured: true,
 		period: '2026',
-		role: 'Full-stack developer, team of 2 (partner on design and product)',
+		role: 'Full-stack developer with a design and product partner',
 		status: 'In development',
 		stack: ['Tauri 2', 'Rust', 'React', 'TypeScript', 'SQLite'],
 		summary:
-			'Offline-first POS, inventory, expense and analytics system for a juice stand in the Philippines that currently records sales on paper.',
+			'The juice stand records sales on paper. I\'m building a register that tracks sales, inventory and expenses without an internet connection.',
 		points: [
-			['One checkout, one transaction', 'Rust calculates the order from the catalog and recipe. SQLite commits the sale, payment and stock movements together so an interrupted checkout can’t leave the register and inventory out of step.'],
+			['One checkout, one transaction', 'Rust calculates the order from the catalog and recipe. SQLite commits the sale, payment and stock movements together so an interrupted checkout can\'t leave the register and inventory out of step.'],
 			['Checking the count', 'The system records each stock movement. An integration test rebuilds balances from those records and compares them with the totals the cashier sees.'],
-			['Working through outages', 'The design keeps the open cart in a local SQLite draft. The Android tablet handles sales while the Windows laptop manages prices, recipes and stock.'],
+			['Working through outages', 'The tablet saves drafts locally and exports sales at shift close. The laptop imports them over USB or by file. Retrying a failed acknowledgement won\'t duplicate a sale.'],
 		],
 		links: [],
 	},
 	{
 		id: 'selectory',
 		category: 'Production SaaS',
-		insight: 'I built a credit ledger that reserves credits at the start of a run so concurrent requests can’t spend the same credits twice.',
+		insight: 'I built a credit ledger that reserves credits at the start of a run so concurrent requests can\'t spend the same credits twice.',
 		no: '003',
 		name: 'Selectory.uk',
 		featured: true,
-		period: 'May 2026–present',
+		period: 'May 2026 to present',
 		role: 'Founder & solo developer',
 		status: 'Live',
 		stack: [
@@ -140,8 +146,8 @@ export const records: Record[] = [
 		],
 		summary: 'I built and launched a quiz automation service with browser workers, AI assistance and human review. It has paying users.',
 		points: [
-			['Concurrent purchases', 'Customers buy credits through PayMongo QRPH. A Postgres function reserves credits when a run starts, then settles each quiz separately. Two tabs can’t claim the same balance.'],
-			['Long browser sessions', 'FastAPI queues the work. Each phase runs Playwright in a separate process so a slow browser session doesn’t tie up the API. The frontend pauses polling when the tab is hidden.'],
+			['Concurrent purchases', 'Customers buy credits through PayMongo QRPH. A Postgres function reserves credits when a run starts, then settles each quiz separately. Two tabs can\'t claim the same balance.'],
+			['Long browser sessions', 'FastAPI queues the work. Each phase runs Playwright in a separate process so a slow browser session doesn\'t tie up the API. The dashboard stops checking for updates when you switch tabs.'],
 			['Model failures', 'Workers share provider cooldowns through Redis. If one provider hits a limit, other workers can skip it and try the next available model.'],
 		],
 		links: [{ label: 'Live site', href: 'https://selectory.uk' }],
@@ -154,13 +160,14 @@ export const records: Record[] = [
 		featured: true,
 		period: '2026',
 		status: 'Released',
-		stack: ['Python', 'Rust', 'Tauri', 'Kokoro TTS', 'Kotlin', 'Media3'],
+		stack: ['Svelte 5', 'TypeScript', 'Tauri 2', 'Rust', 'Python', 'Kokoro', 'FFmpeg', 'Kotlin', 'Jetpack Compose', 'Media3', 'Room'],
 		summary:
-			'Turns EPUB and PDF books into multi-voice audiobooks entirely on the user’s own hardware.',
+			'With Auloud, you can give each character a voice on Windows and tap a sentence on Android to hear it. You can also open an English EPUB on the tablet and listen without a PC.',
 		points: [
-			['A shared book format', 'Scribe assigns voices on the PC and exports a bundle that the Android player can read. Validation checks the bundle before it moves between devices.'],
-			['Two ways to listen', 'The player highlights text alongside rendered audio. When a book has no audio yet, Android can read it aloud using an on-device voice.'],
-			['Local transfer', 'The tablet displays an address and pairing code. Scribe sends the book over the local network, and readers can also copy the bundle manually.'],
+			['Reviewing the cast', 'In a test on two books, the model suggested 33 speaker changes. It would have fixed 11 lines, broken 10 correct assignments and left 12 wrong. Scribe lets readers review each suggestion before applying it.'],
+			['Timing a chapter', 'Python joins the speech clips and pauses before measuring each sentence. FFmpeg encodes the chapter as one MP3. This keeps the encoder from adding padding between clips that would shift the highlights.'],
+			['Moving a book', 'The book folder carries the text, cast, audio and timings. You can copy it or send it over trusted Wi-Fi with a six-digit code. Reading progress stays on each device.'],
+			['Keeping your place', 'If only chapters one and three have recordings, the second playlist entry is chapter three. Player saves the book chapter and sentence in Room. Saving chapter two later leaves your place intact.'],
 		],
 		links: [{ label: 'Repository', href: 'https://github.com/Zyxavy/Auloud' }],
 	},
@@ -170,12 +177,12 @@ export const records: Record[] = [
 		no: '005',
 		name: 'Paragon',
 		featured: true,
-		period: 'Aug 2026–present',
+		period: 'Aug 2026 to present',
 		role: 'Solo developer',
 		status: 'Live',
 		stack: ['SvelteKit', 'Hono', 'Cloudflare D1/R2/Queues', 'MongoDB', 'Better Auth'],
 		summary:
-			'A daily tracking and journaling app with weekly reviews. SvelteKit and Hono run on Cloudflare Workers.',
+			'Paragon pairs a daily journal with weekly reviews. I run the SvelteKit app and Hono API on Cloudflare Workers.',
 		points: [
 			['Saving a journal entry', 'The API writes reflections to MongoDB Atlas. If that write fails, it tries D1. If both writes fail, it sends the entry to Cloudflare Queues for a later retry.'],
 			['Reading during recovery', 'The journal route reads both MongoDB and the D1 fallback records. Entries written during an outage can still appear in the timeline.'],
@@ -186,35 +193,51 @@ export const records: Record[] = [
 			{ label: 'Repository', href: 'https://github.com/Zyxavy/Paragon' },
 		],
 	},
+	{
+		id: 'resolba',
+		no: '013',
+		name: 'Resolba',
+		featured: true,
+		period: '2026',
+		status: 'In development',
+		stack: ['Proposed stack', 'FastAPI', 'PostgreSQL', 'PostGIS'],
+		summary: 'I\'m designing an open-source service where residents in the Philippines can report problems with public works and check who verified the repair.',
+		points: [
+			['One case, many reports', 'The proposed workflow links reports to official project records when possible. Related reports share a case timeline so residents can see the agency\'s response and any independent verification.'],
+			['Submitting on a weak connection', 'If a connection drops before a receipt arrives, the device would retry the same submission. The server would recognize the original report and return its receipt without creating a duplicate.'],
+		],
+		links: [
+			{ label: 'Repository', href: 'https://github.com/Zyxavy/Resolba' },
+			{ label: 'Design handbook', href: 'https://github.com/Zyxavy/Resolba/blob/main/START-HERE.md' },
+		],
+	},
 	// Ledger: compact table entries. Each entry links to its source.
 	{
 		id: 'ruminarium',
 		no: '006',
 		name: 'Ruminarium',
 		featured: false,
-		period: 'Feb 2026',
 		stack: ['React', 'Vite', 'FastAPI', 'PostgreSQL', 'Docker', 'Nginx'],
-		summary: 'A private journal with AI writing assistance and full-text search across past entries.',
+		summary: 'Ruminarium lets you search past journal entries and ask for writing suggestions.',
 		points: [
 			['Finding a passage', 'PostgreSQL ranks matches by relevance and returns a snippet around the matching words. A database trigger keeps the search index current as entries change.'],
 			['Keeping journals separate', 'FastAPI scopes journal queries to the signed-in owner. Nginx fronts the React app and API, which run together under Docker Compose.'],
 		],
-		links: [{ label: 'Repository', href: 'https://github.com/Zyxavy/Ruminarium' }],
+		links: [{ label: 'Repository', href: 'https://github.com/Zyxavy/Ruminarium', created: '2026-02-02' }],
 	},
 	{
 		id: 'ecommerce',
 		no: '007',
-		name: 'E-commerce Platform',
+		name: 'E-commerce platform',
 		featured: false,
-		period: 'Dec 2025',
 		role: 'Team lead',
 		stack: ['PHP', 'HTML', 'CSS', 'Docker'],
-		summary: 'I led a five-person team building a PHP storefront, from managing carts to recording orders and updating stock.',
+		summary: 'I led a team of five that built a PHP storefront. Checkout records each order and updates stock.',
 		points: [
-			['Checkout', 'The handler loads the signed-in customer’s cart, checks the delivery and payment details, then creates an order and its line items.'],
+			['Checkout', 'The handler loads the signed-in customer\'s cart, checks the delivery and payment details, then creates an order and its line items.'],
 			['Inventory', 'Checkout deducts each purchased quantity before clearing the cart. My role included architecture decisions, feature development and code review.'],
 		],
-		links: [{ label: 'Repository', href: 'https://github.com/hevprog/DBMS_final' }],
+		links: [{ label: 'Repository', href: 'https://github.com/hevprog/DBMS_final', created: '2025-12-02' }],
 	},
 	{
 		id: 'shell-in-c',
@@ -222,12 +245,12 @@ export const records: Record[] = [
 		name: 'Shell in C',
 		featured: false,
 		stack: ['C','GNU Readline','POSIX'],
-		summary: 'An interactive Unix shell that turns a line of text into a command, arguments and a running process.',
+		summary: 'I wrote a Unix shell that parses commands and launches programs.',
 		points: [
 			['Reading commands', 'The parser tracks quotation marks so a path containing spaces stays together. GNU Readline lets you recall earlier commands.'],
 			['Launching programs', 'The shell dispatches built-ins through a table of C function pointers. For external commands it forks, calls execvp in the child and waits for the process to finish.'],
 		],
-		links: [{ label: 'Repository', href: 'https://github.com/Zyxavy/Shell' }],
+		links: [{ label: 'Repository', href: 'https://github.com/Zyxavy/Shell', created: '2025-09-06' }],
 	},
 	{
 		id: 'kilo-text-editor',
@@ -235,12 +258,12 @@ export const records: Record[] = [
 		name: 'Kilo text editor',
 		featured: false,
 		stack: ['C'],
-		summary: 'A terminal editor in C with incremental search, syntax highlighting and keyboard navigation.',
+		summary: 'I built a terminal editor in C that highlights syntax and finds matches as you type.',
 		points: [
-			['Text versus display', 'Each row keeps the original characters and a rendered copy. Expanding tabs in the display copy preserves the file’s actual indentation.'],
+			['Text versus display', 'Each row keeps the original characters and a rendered copy. Expanding tabs in the display copy preserves the file\'s actual indentation.'],
 			['Search without losing your place', 'The editor updates matches as you type. Arrow keys move between results, and Escape returns the cursor to where the search began.'],
 		],
-		links: [{ label: 'Repository', href: 'https://github.com/Zyxavy/Text-Editor' }],
+		links: [{ label: 'Repository', href: 'https://github.com/Zyxavy/Text-Editor', created: '2025-10-18' }],
 	},
 	{
 		id: 'levolog-groundr',
@@ -248,14 +271,14 @@ export const records: Record[] = [
 		name: 'LevoLog and Groundr',
 		featured: false,
 		stack: ['Flutter','SQLite','Drift','Riverpod','sqflite'],
-		summary: 'Two local-first Flutter apps, one for tracking workouts and one for mapping romantic relationships.',
+		summary: 'LevoLog tracks workouts. Groundr maps romantic relationships. Both Flutter apps store data on the device.',
 		points: [
 			['LevoLog · Workout history', 'Build a routine with exercise order, rep ranges and rest times. Drift and Riverpod stream saved sessions into the history view, where you can compare volume and personal records.'],
 			['Groundr · Relationship graph', 'People appear as draggable nodes. Directed arrows show who is interested in whom. You can zoom, search for a person and edit their relationships on a SQLite-backed canvas.'],
 		],
 		links: [
-			{ label: 'LevoLog', href: 'https://github.com/Zyxavy/LevoLog' },
-			{ label: 'Groundr', href: 'https://github.com/Zyxavy/Groundr' },
+			{ label: 'LevoLog', href: 'https://github.com/Zyxavy/LevoLog', created: '2026-03-01' },
+			{ label: 'Groundr', href: 'https://github.com/Zyxavy/Groundr', created: '2026-08-31' },
 		],
 	},
 	{
@@ -264,106 +287,129 @@ export const records: Record[] = [
 		name: 'homelab-journey',
 		featured: false,
 		stack: ['Debian','Docker Compose','Pi-hole','Jellyfin'],
-		summary: 'I repurposed an old PC as a Debian home server and documented each step, from installation to running two Docker services.',
+		summary: 'I turned an old PC into a Debian server and documented how I set up Pi-hole and Jellyfin in Docker.',
 		points: [
 			['Pi-hole · Network filtering', 'The router directs DNS requests to Pi-hole, so devices share one set of filtering rules. Docker volumes keep its configuration across container replacements.'],
 			['Jellyfin · Local streaming', 'I mounted a separate media directory into the Jellyfin container and tested the library with a video copied from my computer. The media stays on the host when the container changes.'],
 		],
-		links: [{ label: 'Repository', href: 'https://github.com/Zyxavy/homelab-journey' }],
+		links: [{ label: 'Repository', href: 'https://github.com/Zyxavy/homelab-journey', created: '2025-12-19' }],
+	},
+	{
+		id: '2d-rpg-game',
+		no: '012',
+		name: '2D RPG Adventure',
+		featured: false,
+		stack: ['C++', 'raylib', 'raygui'],
+		summary: 'Players explore the map, collect items and choose skills in turn-based battles.',
+		points: [
+			['Moving between modes', 'The game switches from the exploration map to a battle scene for an encounter. Once the encounter ends, it restores the zone and resets the battle state.'],
+			['Turns and animation', 'The battle loop keeps track of whose turn it is while the animation system advances with elapsed frame time.'],
+		],
+		links: [{ label: 'Repository', href: 'https://github.com/Zyxavy/2D-RPG_GAME', created: '2025-02-19' }],
 	},
 ];
 
-export const capabilities: Capability[] = [
+export const capabilities: { name: string; skills: Capability[] }[] = [
 	{
-		area: 'Frontend',
-		line: 'Web front ends in Astro (BetterPalo, with English and Filipino routes), SvelteKit (Paragon), and Next.js (Selectory).',
-		evidence: ['betterpalo', 'paragon', 'selectory'],
+		name: 'Engineering',
+		skills: [
+			{
+				area: 'Frontend',
+				line: 'I built service guides in Astro and a journal in SvelteKit. My Next.js dashboard pauses polling when you switch tabs.',
+				evidence: ['betterpalo', 'selectory', 'paragon'],
+			},
+			{
+				area: 'Backend and APIs',
+				line: 'I moved long browser jobs into a worker so FastAPI can answer other requests. In Paragon, I use a queue to retry failed journal writes.',
+				evidence: ['selectory', 'paragon'],
+			},
+			{
+				area: 'Deployment and operations',
+				line: 'I run Pi-hole and Jellyfin in Docker at home. Selectory runs on Cloudflare Workers and Google Cloud Run.',
+				evidence: ['homelab-journey', 'selectory', 'betterpalo'],
+			},
+		],
 	},
 	{
-		area: 'Backend and APIs',
-		line: 'Backend APIs in FastAPI (Selectory, Ruminarium) and Hono (Paragon), plus async jobs with Cloud Tasks and Redis on Selectory.',
-		evidence: ['selectory', 'ruminarium', 'paragon'],
+		name: 'Data & AI',
+		skills: [
+			{
+				area: 'Data integrity',
+				line: 'I use database transactions to keep stock movements in step with payments and to prevent two requests from spending the same credits.',
+				evidence: ['eatseetira', 'selectory'],
+			},
+			{
+				area: 'Search and analytics',
+				line: 'I used PostgreSQL to rank journal entries, Pagefind to index public guides and Redis telemetry to track browser jobs.',
+				evidence: ['ruminarium', 'betterpalo', 'selectory'],
+			},
+			{
+				area: 'AI and speech synthesis',
+				line: 'Selectory retries requests with another model when a provider hits a limit. In Auloud, I use an optional Rust orchestrator to divide speech generation among Python workers.',
+				evidence: ['selectory', 'auloud'],
+			},
+		],
 	},
 	{
-		area: 'Data and analytics',
-		line: 'Sales reports and physical-count reconciliation for EatSeeTira, telemetry on Selectory, and PSA census data on BetterPalo.',
-		evidence: ['eatseetira', 'selectory', 'betterpalo'],
-	},
-	{
-		area: 'ML and AI',
-		line: 'Selectory’s AI provider pool with fallback, Auloud’s Kokoro TTS, and Paragon’s Workers AI.',
-		evidence: ['selectory', 'auloud', 'paragon'],
-	},
-	{
-		area: 'Product and UX',
-		line: 'Product and design docs for BetterPalo (DESIGN.md, PRODUCT.md), and UX principles and a clickable prototype for EatSeeTira.',
-		evidence: ['betterpalo', 'eatseetira'],
-	},
-	{
-		area: 'Research and policy',
-		line: 'Research on the Citizen’s Charter and RA 11032 for BetterPalo, and discovery work for EatSeeTira.',
-		evidence: ['betterpalo', 'eatseetira'],
-	},
-	{
-		area: 'DevOps',
-		line: 'CI with auto-rollback on BetterPalo, GCP and Cloudflare deployments on Selectory, and a home server running Docker.',
-		evidence: ['betterpalo', 'selectory', 'homelab-journey'],
-	},
-	{
-		area: 'Docs and technical writing',
-		line: 'A template guide and ADRs for BetterPalo, and PRD, SRD and ADRs for EatSeeTira.',
-		evidence: ['betterpalo', 'eatseetira'],
-	},
-	{
-		area: 'Project coordination',
-		line: 'Team lead of BetterPalo (5 maintainers) and of the 5-developer E-commerce Platform team, plus client discovery for EatSeeTira.',
-		evidence: ['betterpalo', 'ecommerce', 'eatseetira'],
+		name: 'Product',
+		skills: [
+			{
+				area: 'Research and policy',
+				line: 'I mapped the Citizen\'s Charter to resident-facing guides. For Resolba, I\'m designing a public timeline for reports and agency responses.',
+				evidence: ['betterpalo', 'resolba'],
+			},
+			{
+				area: 'UX and technical writing',
+				line: 'I turned checkout requirements into a clickable prototype and documented design decisions for an offline register and a reusable civic portal.',
+				evidence: ['eatseetira', 'betterpalo'],
+			},
+			{
+				area: 'Team leadership',
+				line: 'I lead a team of five maintainers on BetterPalo. On the storefront project, I led a team of five and reviewed code.',
+				evidence: ['betterpalo', 'ecommerce'],
+			},
+		],
 	},
 ];
 
 export const publicSector: Capability[] = [
 	{
-		area: 'Civic tech',
-		line: 'BetterPalo is an unofficial, community-run portal for Palo’s public services, listed in the BetterLGU directory and offered as a template for other LGUs.',
+		area: 'Public service guides',
+		line: 'I lead the BetterPalo team. We check each guide against the Citizen\'s Charter and use census data from the Philippine Statistics Authority.',
 		evidence: ['betterpalo'],
 	},
 	{
-		area: 'Open data and APIs',
-		line: 'BetterPalo works from PSA census data. API work on Ruminarium (FastAPI) and Paragon (Hono).',
-		evidence: ['betterpalo', 'ruminarium', 'paragon'],
-	},
-	{
-		area: 'Government information systems',
-		line: 'An unofficial public information portal for government services in Palo, built from the Citizen’s Charter (RA 11032).',
+		area: 'A template for other towns',
+		line: 'BetterLGU lists BetterPalo in its directory. Other towns can reuse our page layouts and supply their own service records.',
 		evidence: ['betterpalo'],
 	},
 	{
-		area: 'Multi-sector collaboration',
-		line: 'Leads a maintainer team of 5 on BetterPalo, and client discovery with a small business on EatSeeTira.',
-		evidence: ['betterpalo', 'eatseetira'],
+		area: 'Local business',
+		line: 'I worked with a juice stand owner to map out how the cashier records sales and how the owner checks stock after each shift.',
+		evidence: ['eatseetira'],
 	},
 ];
 
 export const education: Experience = {
 	title: 'BS Computer Science, ACLC College of Tacloban, Leyte',
-	detail: 'Aug 2024–present (expected May 2028).',
+	detail: 'I started in August 2024 and expect to graduate in May 2028.',
 };
 
 export const involvement: Experience[] = [
 	{
-		title: 'ISCS (Integrated Society for Computer Studies), ACLC Tacloban',
+		title: 'Integrated Society for Computer Studies, ACLC Tacloban',
 		detail:
-			'Member and Event Coordinator, 2025–present. Managed and coordinated school-wide events from planning through execution: logistics and leadership.',
+			'I joined in 2025 and coordinate logistics for campus events.',
 	},
 	{
-		title: 'Cybersecurity Workshop & Training',
+		title: 'Cybersecurity workshop',
 		detail:
-			'2025. Hands-on nmap, network scanning, and CTF challenges. Fulfilled requirements toward CompTIA Network+ certification.',
+			'In 2025, I practiced network scanning with Nmap and took part in capture the flag challenges as part of my Network+ training.',
 	},
 	{
 		title: 'Homelab',
 		detail:
-			'A home server built from old PC hardware: Linux, Docker containers, Pi-hole, and Jellyfin. Documented in homelab-journey.',
+			'I documented how I run Pi-hole and Jellyfin in Docker on an old PC.',
 		href: '#record-homelab-journey',
 	},
 ];

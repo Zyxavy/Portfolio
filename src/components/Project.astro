@@ -1,4 +1,5 @@
 ---
+import { systems } from '../data/systems';
 import type { Record } from '../data/records';
 
 interface Props {
@@ -28,7 +29,7 @@ const screenshot = r.id === 'betterpalo' || r.id === 'selectory';
         ))}
       </dl>
       {r.evidence && <a href={r.evidence.href}>{r.evidence.label} ↗</a>}
-      {r.id !== 'paragon' && <a class="design-link" href={'#design-' + r.id}>View system design ↓</a>}
+      {systems.some(s => s.id === r.id) && <a class="design-link" href={'#design-' + r.id}>View system design ↓</a>}
       <p class="stack">{r.stack.join(' · ')}</p>
     </details>
   </div>
@@ -36,6 +37,6 @@ const screenshot = r.id === 'betterpalo' || r.id === 'selectory';
     <a href={r.links[0].href}>
       <img loading="lazy" width="1280" height="860" src={base + r.id + '.jpg'} alt={'Visit ' + r.name + ' homepage'} />
     </a>
-    <figcaption>{r.id === 'betterpalo' ? 'Public service search' : 'Product landing page'} · {r.name}</figcaption>
+    <figcaption><span class="plate">Fig. {number}</span> {r.id === 'betterpalo' ? 'Public service search' : 'Product landing page'} · {r.name}</figcaption>
   </figure>}
 </article>
