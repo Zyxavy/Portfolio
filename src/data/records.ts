@@ -13,8 +13,10 @@ export interface Record {
 	id: string;
 	no: string;
 	name: string;
+	shortName?: string;
 	featured: boolean;
 	category?: string;
+	headline?: string;
 	insight?: string;
 	evidence?: Link;
 	period?: string;
@@ -83,7 +85,8 @@ export const records: Record[] = [
 		id: 'betterpalo',
 		evidence: { label: 'Read the publishing rules', href: 'https://github.com/BetterPalo/BetterPalo/blob/main/docs/architecture.md' },
 		category: 'Civic technology',
-		insight: 'During an outage, the browser can show a saved guide less than 30 days old. If the site returns a 404, the browser shows that response so a withdrawn guide stays withdrawn.',
+		headline: 'Before the trip to town hall',
+		insight: 'During an outage, the browser can show a guide saved in the last 30 days. A 404 takes priority so a withdrawn guide stays withdrawn.',
 		no: '001',
 		name: 'BetterPalo',
 		featured: true,
@@ -108,9 +111,11 @@ export const records: Record[] = [
 	{
 		id: 'eatseetira',
 		category: 'Offline-first systems',
+		headline: 'Two registers, one juice stand',
 		insight: 'Each register updates stock as soon as it records a sale. The laptop\'s reports and backups include tablet sales only after the next sync.',
 		no: '002',
 		name: 'EatSeeTira Business Management System',
+		shortName: 'EatSeeTira',
 		featured: true,
 		period: '2026',
 		role: 'Full-stack developer with a design and product partner',
@@ -130,6 +135,7 @@ export const records: Record[] = [
 	{
 		id: 'selectory',
 		category: 'Production SaaS',
+		headline: 'A run that waits for review',
 		insight: 'The browser process closes while the user reviews the prepared answers. A different worker can resume the attempt as long as Redis still holds the saved context.',
 		no: '003',
 		name: 'Selectory.uk',
@@ -150,12 +156,12 @@ export const records: Record[] = [
 			'Upstash Vector',
 			'Sentry',
 		],
-		summary: 'I built Selectory, a credit-based service that automates quiz workflows in a learning management system. Users can track a run in the dashboard, review the prepared attempt and confirm submission in Selectory.',
+		summary: 'I built Selectory to automate workflows in a learning management system. Customers pay with credits, track each run in the dashboard and review the answers before submitting.',
 		points: [
-			['Reserving credits', 'Customers buy credits through PayMongo QRPH. Postgres reserves credits when a run starts so two runs cannot spend the same balance. The worker charges each quiz just before its first attempt. Selectory releases any unused reservation when the run ends.'],
+			['Reserving credits', 'Customers buy credits through PayMongo QRPH. Postgres reserves credits when a run starts so two runs cannot spend the same balance. The worker charges each run just before its first attempt. Selectory releases any unused reservation when the run ends.'],
 			['Waiting for review', 'FastAPI returns a run ID after it queues the work. The dashboard uses that ID to check progress after a refresh. If the saved attempt expires, Postgres keeps the history but the worker cannot resume the run.'],
 			['Handling retries', 'If the dashboard repeats a start request with the same key, FastAPI can return the active run. If Cloud Tasks delivers a phase twice, a Redis lock helps prevent both workers from running it at once.'],
-			['Choosing when to call a model', 'The worker reuses verified answers and confirmed image matches. For unresolved questions, optional course retrieval can add cited passages to the prompt. feedback stays separate from model predictions.'],
+			['Choosing when to call a model', 'The worker reuses verified answers and confirmed image matches. For unresolved questions, optional course retrieval can add cited passages to the prompt. Feedback stays separate from model predictions.'],
 			['Model failures', 'Workers share provider cooldowns through Redis. If one provider hits a limit, other workers can skip it and try the next available model.'],
 		],
 		links: [{ label: 'Live site', href: 'https://selectory.uk' }],
@@ -170,7 +176,7 @@ export const records: Record[] = [
 		status: 'Released',
 		stack: ['Svelte 5', 'TypeScript', 'Tauri 2', 'Rust', 'Python', 'Kokoro', 'FFmpeg', 'Kotlin', 'Jetpack Compose', 'Media3', 'Room'],
 		summary:
-			'With Auloud, you can give each character a voice on Windows and tap a sentence on Android to hear it. You can also open an English EPUB on the tablet and listen without a PC.',
+			'Assign voices to characters on Windows, then tap a sentence on Android to hear it. The tablet can also read an English EPUB aloud on its own.',
 		points: [
 			['Reviewing the cast', 'In a test on two books, the model suggested 33 speaker changes. It would have fixed 11 lines, broken 10 correct assignments and left 12 wrong. Scribe lets readers review each suggestion before applying it.'],
 			['Timing a chapter', 'Python joins the speech clips and pauses before measuring each sentence. FFmpeg encodes the chapter as one MP3. This keeps the encoder from adding padding between clips that would shift the highlights.'],
@@ -190,7 +196,7 @@ export const records: Record[] = [
 		status: 'Live',
 		stack: ['SvelteKit', 'Hono', 'Cloudflare D1/R2/Queues', 'MongoDB', 'Better Auth'],
 		summary:
-			'Paragon pairs a daily journal with weekly reviews. I run the SvelteKit app and Hono API on Cloudflare Workers.',
+			'I built Paragon on my own to review a week of journal entries at a time. The SvelteKit app and Hono API run on Cloudflare Workers.',
 		points: [
 			['Saving a journal entry', 'The API writes reflections to MongoDB Atlas. If that write fails, it tries D1. If both writes fail, it sends the entry to Cloudflare Queues for a later retry.'],
 			['Reading during recovery', 'The journal route reads both MongoDB and the D1 fallback records. Entries written during an outage can still appear in the timeline.'],

@@ -13,7 +13,9 @@ The homepage pairs a Shuǐmò mountain landscape with a crimson Mars and distant
 
 The header, introduction and work list share a left edge. Cap the reading area at 1280px. At 800px and below move the painting beneath the actions and align its right edge so Mars stays visible. The image is decorative. Keep names and links in HTML.
 
-Selected work leads with three case studies. Show role, status, summary and one engineering decision before the notes. BetterPalo and Selectory use local captures of their public homepages. EatSeeTira pairs its constraints with notes on local checkout. Keep the record IDs stable for links to engineering notes.
+Selected work leads with three switchable case studies. Show role, status, summary and one engineering decision before the notes. BetterPalo and Selectory use local captures of their public homepages. An ink painting of the juice stand accompanies EatSeeTira. Use #case- links for the case studies and preserve #record- links for opening engineering notes. Show all six projects without scripts.
+
+Auloud, Paragon and Resolba share a row of painted illustrations and numbered seals on wide screens. Only one set of notes fits across the row at a time. When the projects stack, let visitors expand each independently. Keep system design links visible outside the notes.
 
 ## Interaction
 

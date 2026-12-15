@@ -1,6 +1,7 @@
 ---
 import '../styles/global.css';
 import '../styles/chapters.css';
+import '../styles/work.css';
 import { profile, records, capabilities, now, education } from '../data/records';
 const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
 import SystemDiagram from '../components/SystemDiagram.astro';
@@ -54,9 +55,18 @@ const project = (id: string) => records.find(r => r.id === id)!;
 </div>
 <section id="records">
   <h2><Chapter title="Selected work" /> <span class="planet" aria-hidden="true"></span></h2>
-  {stories.map((r,i) => (
-    <Project project={r} number={String(i+1).padStart(2,'0')} />
-  ))}
+  <div class="casebook">
+    <nav class="case-list" aria-label="Case studies" hidden>
+      {stories.map((r,i) =>
+        <a href={'#case-'+r.id} aria-controls={'record-'+r.id}>
+          <span class="imprint">{String(i+1).padStart(2,'0')}</span>
+          {r.shortName ?? r.name}
+        </a>)}
+    </nav>
+    {stories.map((r,i) => (
+      <Project project={r} number={String(i+1).padStart(2,'0')} />
+    ))}
+  </div>
   <div class="ink-break" aria-hidden="true">
     <svg class="flock" viewBox="0 0 280 86">
       <defs><path id="bird" d="M0 2Q13 0 18 10Q25 2 38 4Q24 5 18 16Q10 6 0 2"/></defs>
@@ -68,7 +78,7 @@ const project = (id: string) => records.find(r => r.id === id)!;
       <use href="#bird" transform="translate(229 67) scale(.6)"/>
     </svg>
   </div>
-  <div class="pair">
+  <div class="volumes">
     {featured.filter(r => !r.category).map((r,i) =>
       <Project project={r} number={String(stories.length+i+1).padStart(2,'0')} />)}
   </div>
@@ -185,6 +195,7 @@ const project = (id: string) => records.find(r => r.id === id)!;
 </footer>
 <script>
   import '../components/navigation';
+  import { showCase } from '../components/casebook';
   const copy = document.querySelector<HTMLButtonElement>('.copy-email')!;
   const email = document.querySelector<HTMLAnchorElement>('.email')!;
   const status = document.querySelector<HTMLElement>('.copy-status')!;
@@ -231,7 +242,9 @@ const project = (id: string) => records.find(r => r.id === id)!;
     summary.addEventListener('click', event => {
       const panel = summary.parentElement!;
       if (panel.hasAttribute('name')) {
-        for (const entry of entries) entry.classList.toggle('animate-toggle', event.detail > 0);
+        for (const sibling of document.getElementsByName(panel.getAttribute('name')!)) {
+          sibling.classList.toggle('animate-toggle', event.detail > 0);
+        }
       } else {
         panel.classList.toggle('animate-toggle', event.detail > 0);
       }
@@ -264,13 +277,14 @@ const project = (id: string) => records.find(r => r.id === id)!;
   function revealProject() {
     const target = document.getElementById(location.hash.slice(1));
     if (!target) return;
-    const details = target instanceof HTMLDetailsElement ? target : target.querySelector('.copy details');
+    if (target.matches('.feature')) showCase(target.id);
+    const details = target instanceof HTMLDetailsElement ? target : target.querySelector(':scope.project > details');
     if (!(details instanceof HTMLDetailsElement)) return;
     for (const entry of entries) entry.classList.remove('animate-toggle');
     details.classList.remove('animate-toggle');
     details.open = true;
     if (target.matches('.index details')) highlight(target.id);
-    target.scrollIntoView();
+    (target.closest('.casebook') ?? target).scrollIntoView();
   }
   window.addEventListener('hashchange', revealProject);
   document.querySelectorAll<HTMLAnchorElement>('a[href^="#record-"]').forEach(link => {
@@ -300,7 +314,7 @@ const project = (id: string) => records.find(r => r.id === id)!;
       }
     }, { threshold: 0.15 });
     document.querySelectorAll(
-      'figure, .seal, .chapter, .plum, .ink-break, .flock, .orbit, .grove, .copy h3, .insight, .current-work, .lake-scene, #involvement article'
+      '.case-list, .project-heading, .capture, .work-art, .seal, .chapter, .plum, .ink-break, .flock, .orbit, .grove, .current-work, .lake-scene, #involvement article'
     ).forEach(el => observer.observe(el));
   }
 </script>

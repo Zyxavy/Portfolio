@@ -4,39 +4,65 @@ import type { Record } from '../data/records';
 
 interface Props {
   project: Record;
-  number?: string;
+  number: string;
 }
-const { project: r, number = r.no } = Astro.props;
-const {category, insight} = r;
+const { project: r, number } = Astro.props;
 const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
 const screenshot = r.id === 'betterpalo' || r.id === 'selectory';
+const name = r.shortName ?? r.name;
+const design = systems.some(system => system.id === r.id);
 ---
-<article id={'record-' + r.id} class:list={['project', { feature: category }]}>
-  <div class="copy">
-    <div class="meta">{number} / {category || r.period} · {r.status}</div>
-    <h3>{r.id === 'eatseetira' ? 'EatSeeTira' : r.name}</h3>
-    {r.role && <p class="role">{r.role} · {r.period}</p>}
-    <p>{r.summary}</p>
-    {insight && <p class="insight">{insight}</p>}
-    <div class="links">
-      {r.links.map(link => <a href={link.href}>{link.label} ↗</a>)}
+<article id={'record-' + r.id} class:list={['project', r.category ? 'feature' : 'volume']} aria-labelledby={'title-'+r.id}>
+  {r.category ? (
+    <div class="project-heading" id={'case-' + r.id}>
+      <div class="meta">{r.category} · {r.status}</div>
+      <h3 id={'title-'+r.id}><span class="case-name">{name} </span>{r.headline}</h3>
+      <p class="role">{r.role} · {r.period}</p>
     </div>
-    <details>
-      <summary>Engineering notes</summary>
+  ) : (
+    <div class="project-heading">
+      <h3 id={'title-'+r.id}><span class="imprint">{number}</span>{name}</h3>
+      <div class="meta">{r.status} · {r.period}</div>
+    </div>
+  )}
+  {screenshot ? (
+    <figure class="capture">
+      <a href={r.links[0].href}>
+        <img loading="lazy" width="1280" height="860" src={base + r.id + '.jpg'} alt={'Visit ' + name + ' homepage'} />
+      </a>
+      <figcaption><span>Fig. {number}</span> {r.id === 'betterpalo' ? 'Public service search' : 'Product landing page'}</figcaption>
+    </figure>
+  ) : (
+    <div class="work-art" aria-hidden="true">
+      <img loading="lazy" decoding="async" width="900" height="600" src={base+r.id+'.webp'} alt="" />
+    </div>
+  )}
+  <div class="brief">
+    <p>{r.summary}</p>
+    {r.insight && <p class="insight">{r.insight}</p>}
+  </div>
+  <div class="links">
+    {r.links.map(link => <a href={link.href}>{link.label} <span aria-hidden="true">↗</span></a>)}
+    {design && <a href={'#design-' + r.id}>System design <span aria-hidden="true">↓</span></a>}
+  </div>
+  <details name={r.category ? undefined : 'volumes'}>
+    <summary aria-label={name + ' engineering notes'}>
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true">
+        <path d="M4 4a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0 0 4h14M4 4v16M8 2v16M11 7h5m-5 4h4"/>
+      </svg>
+      Engineering notes
+    </summary>
+    <div class="notebook">
+      <div class="binding">
+        <div class="meta">{name}</div>
+        <p class="stack">{r.stack.join(' · ')}</p>
+      </div>
       <dl class="notes">
         {r.points.map(([decision, explanation]) => (
           <div><dt>{decision}</dt><dd>{explanation}</dd></div>
         ))}
       </dl>
       {r.evidence && <a href={r.evidence.href}>{r.evidence.label} ↗</a>}
-      {systems.some(s => s.id === r.id) && <a class="design-link" href={'#design-' + r.id}>View system design ↓</a>}
-      <p class="stack">{r.stack.join(' · ')}</p>
-    </details>
-  </div>
-  {screenshot && <figure>
-    <a href={r.links[0].href}>
-      <img loading="lazy" width="1280" height="860" src={base + r.id + '.jpg'} alt={'Visit ' + r.name + ' homepage'} />
-    </a>
-    <figcaption><span class="plate">Fig. {number}</span> {r.id === 'betterpalo' ? 'Public service search' : 'Product landing page'} · {r.name}</figcaption>
-  </figure>}
+    </div>
+  </details>
 </article>
