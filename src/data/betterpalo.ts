@@ -1,39 +1,146 @@
 import type { System } from './systems';
 
-export default {
-  id: 'betterpalo', name: 'BetterPalo', height: 380,
-  summary: 'BetterPalo publishes a service guide only after a maintainer verifies its source. Astro builds the pages in advance, and residents search them in their browser.',
-  zones: [['Build time', 284, 22, 828, 145], ['Browser', 8, 200, 265, 164]],
+const overview: System = {
+  id: 'betterpalo', name: 'BetterPalo', height: 626,
+  summary: 'Editors check municipal records before publication. Cloudflare serves the finished guides. Residents can search, print and save them without sending a query to an application server.',
+  zones: [
+    ['Editorial team', 12, 24, 296, 376],
+    ['On the device', 360, 228, 396, 377],
+    ['Production', 812, 24, 296, 376],
+  ],
   nodes: [
-    ['YAML records', 'Service guides', 'file', 140, 100,
-      'Maintainers write one file per service and keep a separate list of offices. Each guide uses its file name as the service ID in the page address.'],
-    ['Zod schemas', 'Required fields', 'check', 420, 100,
-      'Zod stops the build if a verified guide lacks its source, edition, office or review history. That history names the reviewer and records when they checked the guide.'],
-    ['Publishing rules', 'Verified guides', 'check', 700, 100,
-      'Drafts stay out of the public directory. A guide gets contact details only when its office name matches exactly one verified office.'],
-    ['Astro', 'English and Filipino', 'worker', 980, 100,
-      'Astro builds a page for each language. When a guide still needs translation, the Filipino page shows the English text with a notice.'],
-    ['Pagefind', 'Search index', 'search', 980, 280,
-      'Pagefind indexes the pages Astro generated. A draft never enters the index because it has no public page.'],
-    ['Static files', 'Pages and index', 'file', 700, 280,
-      'The build puts the pages and search index in the same folder. GitHub Actions deploys that folder only after the tests and Lighthouse checks pass.'],
-    ['Cloudflare', 'Static hosting', 'cloud', 420, 280,
-      'Cloudflare Workers serves the files directly. Opening a guide requires no server code or database query.'],
-    ['Resident', 'Local search', 'screen', 140, 280,
-      'The browser loads Pagefind when a resident starts a search. If they change the query, only the latest search can update the results.'],
+    ['Editors', 'Source review in Git', 'screen', 160, 112,
+      'An editor checks each guide against an official source and records the edition, reviewer and dates in Git. The municipal office handles the application.'],
+    ['GitHub Actions', 'Build and tests', 'worker', 560, 112,
+      'The workflow validates the records, builds the site and tests the output. An eligible release from main deploys the same files that passed those checks.'],
+    ['Cloudflare', 'Workers Static Assets', 'cloud', 960, 112,
+      'Cloudflare serves prebuilt pages, search files and downloads. Opening a guide requires no database query or server rendering.'],
+    ['Browser', 'Service directory', 'screen', 560, 320,
+      'Residents can follow directory links without JavaScript. They can check the source, print the guide or save it as a PDF before visiting the office.'],
+    ['Pagefind', 'Local search', 'search', 560, 516,
+      'The browser downloads the search index as needed and runs the query locally. Search requires JavaScript, but the directory links work independently.'],
+    ['GitHub Issues', 'Correction reports', 'logs', 160, 320,
+      'Residents can report an error through a GitHub form. Editors review the report and edit the source record. The correction appears after the next release.'],
+    ['Release checks', 'Production tests', 'check', 960, 320,
+      'The workflow repeats a failed production check before attempting a rollback. A separate hourly monitor tracks outages in GitHub Issues.'],
+    ['OpenStreetMap', 'External map tiles', 'cloud', 960, 516,
+      'Opening the map loads Leaflet. BetterPalo supplies barangay boundaries as GeoJSON. The browser requests tiles from OpenStreetMap only when the resident opens the map.'],
   ],
   routes: [
-    ['Publish a guide', 'A missing source stops the build for a verified guide. If several offices match the name in the guide, the directory lists it under "Other offices" without an office link.', [
-      [0,'Astro loads the service file.',1,'M252 100H308'],
-      [1,'Zod checks the required fields.',2,'M532 100H588'],
-      [2,'The directory passes verified guides to Astro.',3,'M812 100H868'],
-      [3,'Astro writes both language versions.',5,'M920 144V190H700V236'],
+    ['Find a guide', 'A resident can search for a business permit, check the fees and print the steps. Cloudflare sends static files and the browser searches them locally.', [
+      [0,'Editors commit the reviewed records.',1,'M272 112H448',undefined,['YAML records',373,97]],
+      [1,'GitHub Actions deploys the tested files.',2,'M672 112H848',undefined,['Tested files',741,97]],
+      [2,'The browser downloads the guide and search files.',3,'M884 156V191H560V276',undefined,['HTTPS',700,179]],
+      [3,'Pagefind runs the search on the device.',4,'M560 364V472',undefined,['Local query',618,423]],
     ]],
-    ['Search locally', 'Pagefind builds the index before deployment. The browser fetches search files from Cloudflare and runs each query locally.', [
-      [3,'Astro supplies the public pages.',4,'M980 144V236'],
-      [4,'Pagefind writes the index alongside the pages.',5,'M868 280H812'],
-      [5,'GitHub Actions deploys the static files.',6,'M588 280H532'],
-      [6,'Cloudflare sends the search files to the browser.',7,'M308 280H252'],
+    ['Open the map', 'The browser contacts OpenStreetMap only when a resident opens the map. Browsing the directory does not load third-party tiles.', [
+      [3,'Leaflet requests the tiles for the visible area.',7,'M672 344H718V516H848','optional',['Map tiles',798,501]],
     ]],
+    ['Report an error', 'A resident reports a mistake on GitHub. The editorial team checks the source before changing the guide. A new release publishes the correction.', [
+      [3,'The resident opens the correction form.',5,'M448 320H272','optional',['Report',403,305]],
+      [5,'An editor reviews the report and updates the record in Git.',0,'M160 276V156',undefined,['Review',202,218]],
+    ]],
+    ['Failed release', 'If production checks fail twice, the workflow tries to roll back only if it recorded the previous version. The hourly monitor tracks outages separately.', [
+      [2,'The workflow tests the live site and repeats a failed check.',6,'M926 156V276',undefined,['Retest',890,231]],
+      [6,'The workflow attempts to restore the previous version when available.',2,'M1010 276V156','optional',['Rollback',1058,231]],
+    ], 'recovery'],
   ],
-} satisfies System;
+};
+
+const publishing: System = {
+  id: 'betterpalo-publishing', name: 'Publishing', height: 640,
+  summary: 'The business permit guide starts with the 2026 Citizen\'s Charter. Editors record the requirements, fees and steps once. Astro uses the same record for the English and Filipino pages.',
+  zones: [
+    ['GitHub Actions', 6, 20, 1108, 602],
+    ['Guide generation', 28, 212, 1064, 172],
+    ['Release', 28, 442, 672, 158],
+  ],
+  nodes: [
+    ['Service record', 'YAML in Git', 'file', 160, 110,
+      'The record lists the requirements, fees and application steps. It also identifies the office and the edition of the source that the editor checked.'],
+    ['Zod schemas', 'Astro collections', 'check', 560, 110,
+      'Astro loads the records and uses Zod to check their structure. An invalid record stops the build. A valid draft can stay in Git without appearing on the site.'],
+    ['Publishing rules', 'Verification history', 'check', 960, 110,
+      'A verified guide needs a source, retrieval date, reviewer, verification date, edition and office. Tourism listings can carry an unverified label, but service guides cannot.'],
+    ['Office lookup', 'Verified directory', 'search', 960, 305,
+      'The directory matches the office name against verified offices. Only one exact match allows the guide to show a phone number.'],
+    ['Astro', 'English and Filipino', 'worker', 560, 305,
+      'Astro builds /services/business-permit/ and /fil/services/business-permit/ using the same record. A translation notice identifies text that is still in English.'],
+    ['Pagefind', 'Search index', 'search', 160, 305,
+      'Pagefind indexes the HTML that Astro generated. A draft has no public page, so it cannot appear in search results.'],
+    ['Site files', 'Pages, index and data', 'file', 160, 516,
+      'The output folder also includes a legislation snapshot at /open-data/legislation.json. Changes to the data appear with the next release.'],
+    ['Release checks', 'Tests and audits', 'check', 560, 516,
+      'The workflow checks for sample content and runs Playwright, accessibility and Lighthouse checks. The deploy job downloads the tested output instead of rebuilding it.'],
+    ['No phone listed', 'Guide stays public', 'logs', 960, 516,
+      'If no verified office matches or several offices share the name, the guide still lists the requirements. It omits the phone number to avoid directing residents to the wrong office.'],
+  ],
+  routes: [
+    ['Verify a guide', 'A valid draft stays in Git. A guide marked verified must identify its source and office and record who checked the information and when.', [
+      [0,'Astro reads the service record.',1,'M272 110H448',undefined,['Record fields',360,96]],
+      [1,'The publication rules check the evidence for a verified guide.',2,'M672 110H848',undefined,['Valid record',760,96]],
+      [2,'The directory looks up the named office.',3,'M960 154V261',undefined,['Office name',1022,188]],
+      [3,'One verified match supplies the office contact.',4,'M848 305H672',undefined,['One match',760,291]],
+    ]],
+    ['Build and test', 'Astro generates both language versions and the public data files. Pagefind adds its index to the same folder. The deployment uses the files that passed the tests.', [
+      [4,'Pagefind reads the searchable pages.',5,'M448 305H272',undefined,['Public HTML',360,291]],
+      [5,'Pagefind writes the search index.',6,'M160 349V472',undefined,['Index',197,415]],
+      [4,'Astro writes the pages and downloadable data.',6,'M504 349V421H240V472',undefined,['Pages and JSON',376,411]],
+      [6,'GitHub Actions tests the finished site.',7,'M272 516H448',undefined,['Site build',360,502]],
+    ]],
+    ['Unclear office', 'Two verified offices share a name, or the directory has no match. BetterPalo publishes the guide without a phone number so residents can still check the requirements.', [
+      [3,'The lookup finds no unique contact.',8,'M960 349V472','optional',['0 or 2+ matches',1028,420]],
+      [8,'Astro builds both pages without the phone number.',4,'M848 516H778V374H624V349',undefined,['Guide only',720,364]],
+    ], 'recovery'],
+  ],
+};
+
+const offline: System = {
+  id: 'betterpalo-offline', name: 'Offline guides', height: 634,
+  summary: 'When a resident reopens a guide, the browser asks Cloudflare for the latest page first. Only a network failure lets the browser use a saved copy.',
+  zones: [
+    ['Browser', 8, 22, 720, 372],
+    ['Offline', 8, 454, 1104, 158],
+  ],
+  nodes: [
+    ['Reopen guide', 'Service page', 'screen', 160, 112,
+      'A resident opens a guide they visited before. In production the browser can save the first visit even if the page loaded before the service worker took control.'],
+    ['Service worker', 'Browser navigation', 'worker', 560, 112,
+      'This worker runs in the browser. It asks for a fresh guide before checking local storage. Cloudflare Workers Static Assets hosts the files separately.'],
+    ['Cloudflare', 'Published guide', 'cloud', 960, 112,
+      'Cloudflare returns the published HTML or an HTTP error. An error response still means the site was reachable.'],
+    ['Current guide', 'Live HTML', 'file', 160, 316,
+      'The reader sees the latest published guide. Its verification date tells the reader when a reviewer checked the source.'],
+    ['Guide cache', 'Up to 30 pages', 'db', 560, 316,
+      'The browser keeps up to 30 guide pages and selected assets. It records when it saved each page and refreshes the copy after a successful visit.'],
+    ['HTTP error', 'Live response', 'logs', 960, 316,
+      'If Cloudflare returns a 404 for a withdrawn guide, the service worker passes it through. An older copy cannot override that response.'],
+    ['Saved guide', 'Save date visible', 'file', 160, 532,
+      'During an outage, the reader can open a copy less than 30 days old. The save date shows when this browser stored the page. The verification date refers to the editorial review.'],
+    ['No offline copy', 'Missing or expired', 'logs', 960, 532,
+      'The browser cannot show a guide offline if it never saved the page or the copy is at least 30 days old. The resident needs a connection to request the page again.'],
+  ],
+  routes: [
+    ['Refresh a guide', 'A successful visit displays the latest guide and refreshes the local copy. The browser records the save date separately from the date an editor verified the guide.', [
+      [0,'The browser sends the navigation request to its service worker.',1,'M272 112H448',undefined,['Open guide',360,98]],
+      [1,'The worker requests the latest page.',2,'M672 98H848',undefined,['HTTPS',778,84]],
+      [2,'Cloudflare returns the current HTML.',1,'M848 136H672',undefined,['HTML',778,158]],
+      [1,'The worker returns the live page.',3,'M496 156V214H160V272',undefined,['Current page',320,202]],
+      [3,'The worker saves a fresh copy and the time of the visit.',4,'M272 316H460',undefined,['Refresh copy',366,302]],
+    ]],
+    ['Network outage', 'The connection drops. The browser finds a copy less than 30 days old and shows the guide with the date it saved the page.', [
+      [1,'The request fails before the browser receives a response. The worker checks the cache.',4,'M560 156V261','optional',['Check age',614,216]],
+      [4,'The browser displays the saved guide.',6,'M493 367V432H160V488',undefined,['Under 30 days',358,421]],
+    ], 'recovery'],
+    ['Expired copy', 'The network is down and the copy is at least 30 days old. The guide stays unavailable until the resident reconnects. The same rule applies if the browser never saved it.', [
+      [1,'The worker checks for a saved guide after a network failure.',4,'M560 156V261','optional',['Check age',614,216]],
+      [4,'The browser finds no recent copy to display.',7,'M627 367V432H960V488',undefined,['Expired or missing',804,421]],
+    ], 'recovery'],
+    ['Withdrawn guide', 'Cloudflare returns a 404. The reader sees that response even if the browser saved the guide yesterday.', [
+      [1,'The worker asks for the published page.',2,'M672 98H848',undefined,['HTTPS',778,84]],
+      [2,'The worker returns the HTTP error without opening the cache.',5,'M960 156V272',undefined,['404',990,218]],
+    ], 'recovery'],
+  ],
+};
+
+export default { ...overview, views: [publishing, offline] } satisfies System;

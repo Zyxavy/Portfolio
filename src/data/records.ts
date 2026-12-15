@@ -62,13 +62,13 @@ export const now: Experience[] = [
 	{
 		title: 'BetterPalo',
 		detail:
-			'I lead the team that maintains Palo\'s service guides and the template other towns can use.',
+			'I lead the team that checks Palo\'s service guides against official sources and maintains a directory template for other towns.',
 		href: '#record-betterpalo',
 	},
 	{
 		title: 'EatSeeTira Business Management System',
 		detail:
-			'I\'m building a register for a juice stand. The cashier takes orders on a tablet and the owner checks each shift on a laptop.',
+			'The register runs on a Core i3 laptop with 4 GB of memory. The owner can add an Android tablet as a second checkout.',
 		href: '#record-eatseetira',
 	},
 	{
@@ -83,20 +83,22 @@ export const records: Record[] = [
 		id: 'betterpalo',
 		evidence: { label: 'Read the publishing rules', href: 'https://github.com/BetterPalo/BetterPalo/blob/main/docs/architecture.md' },
 		category: 'Civic technology',
-		insight: 'Our build rejects any verified guide missing its source, edition, verifier or verification date.',
+		insight: 'During an outage, the browser can show a saved guide less than 30 days old. If the site returns a 404, the browser shows that response so a withdrawn guide stays withdrawn.',
 		no: '001',
 		name: 'BetterPalo',
 		featured: true,
 		period: '2026',
 		role: 'Team lead',
 		status: 'Live',
-		stack: ['Astro', 'TypeScript', 'Tailwind v4', 'Cloudflare Workers'],
+		stack: ['Astro', 'TypeScript', 'Zod', 'Pagefind', 'Tailwind v4', 'GitHub Actions', 'Cloudflare Workers Static Assets'],
 		summary:
-			'Our volunteer team uses Palo\'s Citizen\'s Charter to explain how residents can apply for public services. The site is unofficial.',
+			'BetterPalo is an unofficial directory for Palo, Leyte. Residents can check requirements and fees, read the source and print a guide before applying at the municipal office.',
 		points: [
-			['Publishing rules', 'Zod validates the service records before Astro generates pages. Drafts stay in the repository. A guide marked verified must identify its office and document when someone retrieved and checked the source.'],
-			['Search without a server', 'Astro generates English and Filipino pages, then Pagefind indexes the published HTML. Residents can search the static site without a separate search API.'],
-			['Reuse across towns', 'The template keeps local records separate from the page layouts. Another local government can replace Palo\'s data without rewriting the directory.'],
+			['Checking a business permit guide', 'We check the steps against the 2026 Citizen\'s Charter. The build rejects a verified guide if it lacks a source, edition, office, reviewer, retrieval date or verification date.'],
+			['Matching the right office', 'We show a phone number only when the office name matches one verified entry. If two offices share a name, residents can still read the guide without risking a call to the wrong office.'],
+			['Search on the device', 'Astro builds English and Filipino pages from one record. Pagefind indexes the published pages and runs searches in the browser. Residents can follow directory links with JavaScript off.'],
+			['Recovering a release', 'GitHub Actions deploys the files that passed the tests. If the live site fails two checks and the workflow recorded the previous version, it tries to restore that version.'],
+			['Reuse across LGUs', 'The template keeps local records separate from the page layouts. Another local government can replace Palo\'s data without rewriting the directory.'],
 		],
 		links: [
 			{ label: 'Live site', href: 'https://betterpalo.betterpalogov.workers.dev' },
@@ -106,7 +108,7 @@ export const records: Record[] = [
 	{
 		id: 'eatseetira',
 		category: 'Offline-first systems',
-		insight: 'The back office runs on a Core i3 laptop with 4 GB of memory. If the owner imports a shift twice, the laptop skips sales it already has.',
+		insight: 'Each register updates stock as soon as it records a sale. The laptop\'s reports and backups include tablet sales only after the next sync.',
 		no: '002',
 		name: 'EatSeeTira Business Management System',
 		featured: true,
@@ -115,11 +117,13 @@ export const records: Record[] = [
 		status: 'In development',
 		stack: ['Tauri 2', 'Rust', 'React', 'TypeScript', 'SQLite'],
 		summary:
-			'The juice stand records sales on paper. I\'m building a register that tracks sales, inventory and expenses without an internet connection.',
+			'I\'m building an offline checkout and inventory system for a juice stand that records sales on paper. The cashier can keep selling on a tablet while the owner takes the laptop home.',
 		points: [
-			['One checkout, one transaction', 'Rust calculates the order from the catalog and recipe. SQLite commits the sale, payment and stock movements together so an interrupted checkout can\'t leave the register and inventory out of step.'],
-			['Checking the count', 'The system records each stock movement. An integration test rebuilds balances from those records and compares them with the totals the cashier sees.'],
-			['Working through outages', 'The tablet saves drafts locally and exports sales at shift close. The laptop imports them over USB or by file. Retrying a failed acknowledgement won\'t duplicate a sale.'],
+			['A price changes in the cart', 'React sends the price the cashier saw. Rust checks the local catalog and returns a revised quote if the price has changed. The cashier can review it before the register saves the sale.'],
+			['One checkout, one transaction', 'SQLite saves the sale, payment and stock changes together. It also saves an outbox entry that tells the register which rows to send at the next sync.'],
+			['Checking stock totals', 'An integration test adds up the stock movements and compares the result with the balance the cashier sees.'],
+			['Importing a shift twice', 'The laptop remembers the highest sequence number it received from the tablet. If the owner imports the file again, the laptop skips entries it already has.'],
+			['Restoring a backup', 'The owner can save an encrypted backup on a removable drive. After a restore, the paired tablet can resend missing sales. Newer records that existed only on the laptop may be lost.'],
 		],
 		links: [],
 	},
