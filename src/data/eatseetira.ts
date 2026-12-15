@@ -3,6 +3,11 @@ import type { System } from './systems';
 const overview: System = {
   id: 'eatseetira', name: 'EatSeeTira', height: 608,
   summary: 'The Windows laptop can run the stand on its own. An optional Android tablet gives the cashier a second register. Each device updates its own stock as soon as it records a sale.',
+  decisions: [
+    ['Keep a database on each device', 'Both registers can sell offline. Laptop reports and backups exclude tablet sales until the next import.'],
+    ['Save the outbox with each sale', 'The sale, payment, stock changes and pending sync rows commit together. If any write fails, the cashier must retry the whole checkout.'],
+    ['Exchange files after each shift', 'A flash drive works when USB sync fails. The owner still needs to transfer both files so each device knows which records arrived.'],
+  ],
   zones: [
     ['Optional Android tablet', 12, 24, 308, 360],
     ['Windows laptop', 800, 24, 308, 360],
@@ -27,7 +32,7 @@ const overview: System = {
   routes: [
     ['Laptop checkout', 'The owner can take orders and check stock on the laptop without a tablet or an internet connection.', [
       [4,'The laptop saves the sale and deducts ingredients.',3,'M1005 154V247',undefined,['Sale',1038,208]],
-      [3,'The owner reads totals from the local database.',4,'M905 247V154',undefined,['Reports',862,208]],
+      [3,'The owner reads totals from the local database.',4,'M905 247V154',undefined,['Reports',862,208],'parallel'],
     ]],
     ['Two registers', 'The tablet keeps selling offline. At shift close the owner imports the sales, then sends prices and recipes back to the tablet.', [
       [0,'The tablet records the sale locally.',1,'M165 154V245',undefined,['Sale',198,205]],
@@ -63,15 +68,15 @@ const checkout: System = {
       'The repository starts a transaction on this device, checks the shift and loads the current catalog before it completes the sale.'],
     ['Local SQLite', 'Shift and catalog', 'db', 960, 322,
       'The register reads the shift, prices and recipes from its own database. A tablet sale never waits for the laptop to respond.'],
-    ['Sale rules', 'Price and ingredients', 'check', 560, 322,
+    ['Price matches?', 'Rust quote', 'decision', 560, 322,
       'Rust works out the total and how much of each ingredient the drinks use. It compares the total with the displayed quote and checks the payment.'],
-    ['Revised quote', 'Cashier review', 'logs', 160, 322,
+    ['Revised quote', 'Cashier review', 'outcome', 160, 322,
       'The repository rolls back the transaction. The cashier sees the new total before the register saves a payment or deducts any ingredients.'],
     ['Commit sale', 'One SQLite transaction', 'worker', 560, 540,
       'SQLite saves the sale, payment, stock movements and outbox entries together. If one write fails, none of those changes take effect.'],
-    ['Outbox', 'Rows for the next sync', 'db', 960, 540,
+    ['Outbox', 'Local SQLite table', 'table', 960, 540,
       'The outbox is part of the local database. It tracks which rows the other device needs so a completed sale cannot miss the next export.'],
-    ['Confirmation', 'Saved sale', 'screen', 160, 540,
+    ['Confirmation', 'Saved sale', 'outcome', 160, 540,
       'The cashier sees confirmation only after SQLite commits the transaction. Transferring the sale to another device can wait.'],
   ],
   routes: [
@@ -79,15 +84,15 @@ const checkout: System = {
       [0,'React sends the order, displayed quote and payment.',1,'M272 110H448',undefined,['Order and quote',360,95]],
       [1,'Tauri passes the request and cashier identity to Rust.',2,'M672 110H848',undefined,['Sale request',760,95]],
       [2,'The repository begins a transaction and checks the shift.',3,'M960 154V267',undefined,['Read catalog',1018,195]],
-      [3,'Rust uses the current prices and recipes.',4,'M860 322H672',undefined,['Prices and recipes',766,308]],
+      [3,'Rust uses the current prices and recipes.',4,'M860 322H686',undefined,['Prices and recipes',766,308]],
     ]],
     ['Save the sale', 'A valid payment and matching quote let the register save the sale. The same transaction also records which rows to send to the other device.', [
-      [4,'Rust accepts the quote and payment.',6,'M560 366V496',undefined,['Valid payment',630,437]],
-      [6,'SQLite saves the sync entries with the sale.',7,'M672 540H860',undefined,['Pending rows',766,526]],
+      [4,'Rust accepts the quote and payment.',6,'M560 392V496',undefined,['Yes · valid payment',648,448]],
+      [6,'SQLite saves the sync entries with the sale.',7,'M672 540H848',undefined,['Pending rows',766,526]],
       [6,'The register confirms the sale after the commit.',8,'M448 540H272',undefined,['Saved',315,526]],
     ]],
     ['Price changed', 'A drink changes price while it sits in the cart. Rust returns the new total for review. The register leaves the payment and stock untouched.', [
-      [4,'The displayed price differs from the current price. Rust rolls back the transaction.',5,'M448 322H272','optional',['Rollback',404,308]],
+      [4,'The displayed price differs from the current price. Rust rolls back the transaction.',5,'M434 322H272','optional',['No',392,309]],
       [5,'The cashier reviews the revised total in the cart.',0,'M160 278V154',undefined,['New price',211,223]],
     ], 'recovery'],
   ],
@@ -110,9 +115,9 @@ const sync: System = {
       'The owner can export the saved records again. The cashier does not need to reopen the shift or repeat the counts.'],
     ['tablet.json', 'Sales and payments', 'file', 560, 310,
       'This file carries sales, payments and shift counts that the laptop has yet to confirm. A later export can include records from an earlier shift.'],
-    ['Import check', 'Sequence numbers', 'check', 960, 310,
+    ['New entry?', 'Sequence ID', 'decision', 960, 310,
       'Each device remembers the highest sequence number it has imported from the other device. It applies only entries above that number.'],
-    ['Skip duplicates', 'No second sale', 'logs', 960, 112,
+    ['Skip duplicates', 'No second sale', 'outcome', 960, 112,
       'If the same file arrives twice, the laptop skips the entries it already imported. Cash and stock totals stay the same.'],
     ['Laptop SQLite', 'Combined records', 'db', 960, 530,
       'The owner can now review tablet sales alongside laptop sales. The laptop also holds the latest prices, recipes and settings.'],
@@ -125,8 +130,8 @@ const sync: System = {
     ['Import the shift', 'The tablet saves the counts before it writes the file. The laptop adds new sales to its reports after it checks the incoming records.', [
       [0,'The tablet saves the closed shift.',1,'M160 156V255',undefined,['Counts',203,208]],
       [1,'The tablet exports records that still need confirmation.',3,'M260 310H448',undefined,['Export',359,295]],
-      [3,'The owner transfers the file to the laptop.',4,'M672 310H848',undefined,['Import',761,295]],
-      [4,'The laptop applies new entries and records the last sequence number.',6,'M960 354V475',undefined,['New entries',1020,419]],
+      [3,'The owner transfers the file to the laptop.',4,'M672 310H834',undefined,['Import',761,295]],
+      [4,'The laptop applies new entries and records the last sequence number.',6,'M960 380V475',undefined,['Yes · apply',1016,431]],
     ]],
     ['Send updates', 'The laptop confirms the records it imported and sends its own changes back. The tablet can then leave confirmed records out of the next export.', [
       [6,'The laptop writes its receipt and menu changes.',7,'M860 530H672',undefined,['Export',764,515]],
@@ -138,8 +143,8 @@ const sync: System = {
       [2,'The tablet writes a replacement file.',3,'M560 156V266',undefined,['New file',605,192]],
     ], 'recovery'],
     ['Duplicate file', 'The laptop has already imported every entry in the file. It skips them all, so the second import cannot count a payment or deduct stock twice.', [
-      [3,'The owner imports the same file again.',4,'M672 310H848',undefined,['Import',761,295]],
-      [4,'The laptop skips entries at or below the last sequence number it saved.',5,'M960 266V156','optional',['Already saved',1024,212]],
+      [3,'The owner imports the same file again.',4,'M672 310H834',undefined,['Import',761,295]],
+      [4,'The laptop skips entries at or below the last sequence number it saved.',5,'M960 240V156','optional',['No · skip',1005,204]],
     ], 'recovery'],
   ],
 };

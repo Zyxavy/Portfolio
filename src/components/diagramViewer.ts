@@ -1,3 +1,5 @@
+import { setupTrace } from './diagramTrace';
+
 // Native overflow keeps touch panning and keyboard scrolling in the browser.
 export function setupViewer(design: HTMLElement) {
   const viewport = design.querySelector<HTMLElement>('.viewport')!;
@@ -8,11 +10,14 @@ export function setupViewer(design: HTMLElement) {
   const levels = [100 / 1.7, 75, 90, 100, 125, 150, 170, 200, 250, 300, 400, 500];
   const fit = levels.indexOf(100);
   let level = fit;
-  const minimize = tools.querySelector<HTMLButtonElement>('.minimize')!;
+  const minimize = design.querySelector<HTMLButtonElement>('.minimize')!;
   minimize.addEventListener('click', () => {
     const folded = design.classList.toggle('folded');
     minimize.setAttribute('aria-expanded', String(!folded));
-    minimize.textContent = folded ? 'Restore diagram' : 'Minimize';
+    minimize.textContent = folded ? '+' : '−';
+    minimize.setAttribute('aria-label', folded ? 'Restore diagram' : 'Minimize diagram');
+    minimize.title = minimize.getAttribute('aria-label')!;
+    if (folded) pause();
   });
 
   const mini = design.querySelector<HTMLElement>('.mini')!;
@@ -25,7 +30,7 @@ export function setupViewer(design: HTMLElement) {
     windowBox.style.transform = `translate(${scrollLeft / clientWidth * 100}%, ${scrollTop / clientHeight * 100}%)`;
   }
   viewport.addEventListener('scroll', positionMap, {passive:true});
-  new ResizeObserver(positionMap).observe(viewport);
+
 
   function zoom(next: number) {
     const focused = document.activeElement;
@@ -53,6 +58,8 @@ export function setupViewer(design: HTMLElement) {
   }
 
   function move(action: string) {
+    pause();
+    autoZoom = false;
     if (action === '+') zoom(Math.min(level + 1, levels.length - 1));
     else if (action === '-') zoom(Math.max(level - 1, 0));
     else if (action === '0') zoom(fit);
@@ -91,6 +98,7 @@ export function setupViewer(design: HTMLElement) {
   const nodes = [...sheet.querySelectorAll<SVGGElement>('.node')];
   let selected: SVGGElement | undefined;
   function inspect(node?: SVGGElement) {
+    if (node) pause();
     selected?.setAttribute('aria-pressed','false');
     selected = selected === node ? undefined : node;
     inspector.hidden = !selected;
@@ -98,6 +106,9 @@ export function setupViewer(design: HTMLElement) {
     selected.setAttribute('aria-pressed','true');
     inspector.querySelector('strong')!.textContent = selected.dataset.label!;
     inspector.querySelector('span')!.textContent = selected.dataset.info!;
+    if (inspector.getBoundingClientRect().bottom > innerHeight) {
+      inspector.scrollIntoView({block:'nearest', behavior:'instant'});
+    }
   }
   inspector.querySelector('button')!.addEventListener('click', () => {
     selected?.focus();
@@ -124,38 +135,39 @@ export function setupViewer(design: HTMLElement) {
     });
   }
 
-  const playback = design.querySelector<HTMLElement>('.playback')!;
-  const play = playback.querySelector<HTMLButtonElement>('.play')!;
-  const replay = playback.querySelector<HTMLButtonElement>('.replay')!;
-  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-  function reset() {
-    inspect();
-    design.classList.remove('motion','paused');
-    playback.hidden = true;
+  function follow(node: SVGGElement) {
+    if (level <= fit) return;
+    const region = viewport.getBoundingClientRect();
+    const box = node.getBoundingClientRect();
+    viewport.scrollBy((box.left + box.right - region.left - region.right) / 2,
+      (box.top + box.bottom - region.top - region.bottom) / 2);
   }
-  function trace() {
-    if (reduced.matches) return;
-    design.classList.remove('motion','paused');
-    // Resolve the previous run before restarting the CSS sequence.
-    void sheet.getBoundingClientRect();
-    design.classList.add('motion');
-    playback.hidden = false;
-    play.disabled = false;
-    play.textContent = 'Pause';
-  }
-  play.addEventListener('click', () => {
-    play.textContent = design.classList.toggle('paused') ? 'Resume' : 'Pause';
+  const pause = setupTrace(design, follow, () => inspect());
+  viewport.addEventListener('pointerdown', pause);
+  viewport.addEventListener('keydown', pause);
+  viewport.addEventListener('wheel', pause, {passive:true});
+  const pan = tools.querySelector<HTMLButtonElement>('.pan-toggle')!;
+  const arrows = tools.querySelector<HTMLElement>('[aria-label="Pan"]')!;
+  pan.addEventListener('click', () => {
+    arrows.hidden = !arrows.hidden;
+    pan.setAttribute('aria-expanded', String(!arrows.hidden));
   });
-  replay.addEventListener('click', trace);
-  sheet.addEventListener('animationend', e => {
-    if ((e.target as Element).matches('.edges.selected .pulse:last-child')) {
-      if (document.activeElement === play) replay.focus({preventScroll:true});
-      play.disabled = true;
-      play.textContent = 'Finished';
+  design.querySelector<HTMLElement>('.touch-guide')!.hidden = false;
+  let autoZoom = true;
+  new ResizeObserver(() => {
+    if (!viewport.clientWidth) return;
+    if (autoZoom) {
+      // Aim for at least 15 CSS pixels for titles on a narrow display.
+      const needed = Math.max(100, 95000 / viewport.clientWidth);
+      const index = levels.findIndex(value => value >= needed);
+      const initial = index < 0 ? levels.length - 1 : index;
+      if (level !== initial) {
+        zoom(initial);
+        viewport.scrollTo(0,0);
+      }
     }
-  });
-  reduced.addEventListener('change', reset);
-  return {reset, trace};
+    positionMap();
+  }).observe(viewport);
 }
 
 export function setupProject(project: HTMLElement) {
@@ -166,11 +178,18 @@ export function setupProject(project: HTMLElement) {
   dialog.setAttribute('aria-label', project.querySelector('h3')!.textContent! + ' system design');
   project.after(dialog);
   const expanders = project.querySelectorAll<HTMLButtonElement>('.expand');
+  function fullscreenLabel(text: string) {
+    for (const button of expanders) {
+      button.querySelector('span')!.textContent = text;
+      button.setAttribute('aria-label', text);
+      button.title = text;
+    }
+  }
   for (const expand of expanders) {
     expand.addEventListener('click', () => {
       if (dialog.open) return dialog.close();
       dialog.append(project);
-      for (const button of expanders) button.textContent = 'Exit fullscreen';
+      fullscreenLabel('Exit fullscreen');
       dialog.showModal();
       expand.focus();
       dialog.scrollTop = 0;
@@ -178,22 +197,34 @@ export function setupProject(project: HTMLElement) {
   }
   dialog.addEventListener('close', () => {
     dialog.before(project);
-    for (const button of expanders) button.textContent = 'Fullscreen';
+    fullscreenLabel('Fullscreen');
     project.querySelector<HTMLButtonElement>('.diagram-panel:not([hidden]) .expand')?.focus({preventScroll:true});
   });
   project.querySelector('a[href^="#record-"]')!.addEventListener('click', () => dialog.close());
   if (!tabs) return;
-  const buttons = tabs.querySelectorAll('button');
-  function show(index: number) {
-    panels.forEach((panel, i) => {
-      panel.hidden = i !== index;
-      if (i === index && dialog.open && panel.classList.contains('folded')) {
+  const groups = project.querySelectorAll<HTMLElement>('.subviews');
+  function show(button: HTMLButtonElement) {
+    const group = button.parentElement!;
+    for (const item of group.querySelectorAll('button')) {
+      item.setAttribute('aria-pressed', String(item === button));
+    }
+    let target = button.getAttribute('aria-controls');
+    if (group === tabs) {
+      for (const sub of groups) {
+        sub.hidden = sub.dataset.parent !== target;
+        if (!sub.hidden) target = sub.querySelector('[aria-pressed=true]')!.getAttribute('aria-controls');
+      }
+    }
+    for (const panel of panels) {
+      panel.hidden = panel.id !== target;
+      if (!panel.hidden && dialog.open && panel.classList.contains('folded')) {
         panel.querySelector<HTMLButtonElement>('.minimize')!.click();
       }
-      buttons[i].setAttribute('aria-pressed', String(i === index));
-    });
+    }
   }
-  buttons.forEach((button,i) => button.addEventListener('click', () => show(i)));
+  for (const button of project.querySelectorAll<HTMLButtonElement>('.views button, .subviews button')) {
+    button.addEventListener('click', () => show(button));
+  }
   tabs.hidden = false;
-  show(0);
+  show(tabs.querySelector('button')!);
 }

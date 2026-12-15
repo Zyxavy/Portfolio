@@ -66,7 +66,7 @@ export const now: Experience[] = [
 		href: '#record-betterpalo',
 	},
 	{
-		title: 'EatSeeTira Business Management System',
+		title: 'EatSeeTira',
 		detail:
 			'The register runs on a Core i3 laptop with 4 GB of memory. The owner can add an Android tablet as a second checkout.',
 		href: '#record-eatseetira',
@@ -130,7 +130,7 @@ export const records: Record[] = [
 	{
 		id: 'selectory',
 		category: 'Production SaaS',
-		insight: 'The browser process closes while the user reviews the run. A different worker can resume the attempt as long as Redis still holds the saved context.',
+		insight: 'The browser process closes while the user reviews the prepared answers. A different worker can resume the attempt as long as Redis still holds the saved context.',
 		no: '003',
 		name: 'Selectory.uk',
 		featured: true,
@@ -150,9 +150,9 @@ export const records: Record[] = [
 			'Upstash Vector',
 			'Sentry',
 		],
-		summary: 'Built and launched Selectory, a credit-based service for Automation. Users can track a run in the dashboard, review the prepared attempt and confirm submission in Selectory.',
+		summary: 'I built Selectory, a credit-based service that automates quiz workflows in a learning management system. Users can track a run in the dashboard, review the prepared attempt and confirm submission in Selectory.',
 		points: [
-			['Reserving credits', 'Customers buy credits through PayMongo QRPH. Postgres reserves credits when a run starts so two runs cannot spend the same balance. The worker charges each run just before the first attempt. Selectory releases any unused reservation when the run ends.'],
+			['Reserving credits', 'Customers buy credits through PayMongo QRPH. Postgres reserves credits when a run starts so two runs cannot spend the same balance. The worker charges each quiz just before its first attempt. Selectory releases any unused reservation when the run ends.'],
 			['Waiting for review', 'FastAPI returns a run ID after it queues the work. The dashboard uses that ID to check progress after a refresh. If the saved attempt expires, Postgres keeps the history but the worker cannot resume the run.'],
 			['Handling retries', 'If the dashboard repeats a start request with the same key, FastAPI can return the active run. If Cloud Tasks delivers a phase twice, a Redis lock helps prevent both workers from running it at once.'],
 			['Choosing when to call a model', 'The worker reuses verified answers and confirmed image matches. For unresolved questions, optional course retrieval can add cited passages to the prompt. feedback stays separate from model predictions.'],

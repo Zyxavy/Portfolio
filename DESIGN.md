@@ -25,6 +25,8 @@ Animate small elements once on entry using transforms and opacity. Use cached se
 
 Skills in practice pairs public/peaks.webp with three filters and linked examples. With scripts disabled, all groups remain visible. Display each repository’s GitHub creation date in UTC, including both repositories in the shared entry.
 
-Saturn and its seven moons share an ellipse with the ink ring. Hover or focus a moon or a named archive entry to highlight its counterpart. Moon links target native disclosures in a single exclusive group. The next project opens as the previous project closes. The named list, project notes and skill evidence remain usable without scripts.
+The diagram player shares one playback speed across all views during a page visit. Changing speed adjusts the arrow animation and the time left on the current step. With reduced motion, keep manual stepping available and hide autoplay controls.
 
-Use the bottom half of public/ink.webp for the archive’s planet and stars, the top left for bamboo and top right for plum. Keep the lake below the contact text, a faint mountain wash behind Community and the eclipse beside Contact. Check 320px, tablet and desktop widths, keyboard navigation, direct project fragments and both motion preferences.
+Saturn and its seven moons share an ellipse with the ink ring. Hover or focus a moon or a named archive entry to highlight its counterpart and update the project preview on larger screens. Moon links target native disclosures in a single exclusive group. The next project opens as the previous project closes. The named list, project notes and skill evidence remain usable without scripts.
+
+Use the bottom half of public/ink.webp for the archive’s planet and stars, the top left for bamboo and top right for plum. Frame the About landscape with a circular window and place current projects below the biography. Center Community over the lake and align its two groups of illustrated entries on wide screens. Keep the lake below the contact text and the eclipse beside Contact. Check 320px, tablet and desktop widths, keyboard navigation, direct project fragments and both motion preferences.

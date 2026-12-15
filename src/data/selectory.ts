@@ -1,9 +1,17 @@
+import pipeline from './selectoryPipeline';
 import type { System } from './systems';
 
 const overview: System = {
   id: 'selectory', name: 'Selectory', height: 642,
-  summary: 'FastAPI queues the work and returns a run ID. The dashboard uses that ID to check progress or send instructions while a separate worker runs the run in LMS.',
+  summary: 'FastAPI queues the work and returns a run ID. The dashboard uses that ID to check progress or send instructions while a separate worker handles the quiz in the learning management system.',
+  decisions: [
+    ['Release the browser during review', 'A worker can start another job while the user reviews the quiz. If the Redis context expires, the run history survives but the worker cannot resume the attempt.'],
+    ['Reserve once and charge per quiz', 'Postgres reserves credits for the run so two tabs cannot spend the same balance. Each quiz incurs a charge just before its first attempt. Unused credits remain reserved until the run ends.'],
+    ['Poll by run ID', 'A refresh can recover progress without keeping a connection open. The dashboard makes repeat requests and can show a change one polling interval late.'],
+  ],
   zones: [
+    ['Cloudflare', 14, 22, 278, 145],
+    ['External', 14, 235, 262, 377],
     ['Google Cloud', 382, 22, 726, 166],
     ['Cloud Run', 810, 239, 298, 161],
     ['Run data', 392, 239, 336, 378],
@@ -14,34 +22,34 @@ const overview: System = {
     ['Supabase Auth', 'Sign-in', 'check', 156, 320,
       'Supabase issues a token when the user signs in. The dashboard includes that token with requests to start, check, confirm or cancel a run.'],
     ['FastAPI', 'Cloud Run API', 'api', 560, 106,
-      'FastAPI verifies the user, checks the run selection and confirms that the account has enough credits. It returns the run ID once it queues the work.'],
+      'FastAPI verifies the user, checks the quiz selection and confirms that the account has enough credits. It returns the run ID once it queues the work.'],
     ['Cloud Tasks', 'Dispatch queues', 'queue', 960, 106,
-      'Cloud Tasks limits how much work reaches the worker. Separate queues let cancellation and timeout requests bypass waiting run runs and maintenance jobs.'],
+      'Cloud Tasks limits how much work reaches the worker. Separate queues let cancellation and timeout requests bypass queued quizzes and maintenance jobs.'],
     ['Run worker', 'Playwright subprocess', 'worker', 960, 320,
       'Each phase starts a separate process that controls Chromium. The worker checks stored answers before asking AI providers about unresolved questions.'],
     ['Postgres', 'Supabase run history', 'db', 560, 320,
       'Postgres keeps balances, reservations and results. By default, reserving credits at the start prevents two simultaneous runs from spending the same balance.'],
     ['Upstash Redis', 'Temporary run data', 'db', 560, 530,
       'Redis holds encrypted settings and short-lived attempt data. A lock for each phase helps keep two workers from processing the same task at once.'],
-    ['LMS', 'Run attempt', 'screen', 960, 530,
-      'LMS hosts the attempt and grades the submission. The worker reads the results LMS makes available on the review page.'],
+    ['LMS', 'Quiz attempt', 'screen', 960, 530,
+      'The LMS hosts the attempt and grades the submission. The worker reads the results the LMS makes available on the review page.'],
     ['Sentry', 'API errors', 'logs', 156, 530,
       'FastAPI includes a request ID with each error report. I use it to find the corresponding request in the server logs.'],
   ],
   routes: [
-    ['Start a run', 'The dashboard sends the selected instances and a sign-in token. FastAPI reserves credits and saves the settings before it queues the first phase.', [
+    ['Start a run', 'The dashboard sends the selected quizzes and a sign-in token. FastAPI reserves credits and saves the settings before it queues the first phase.', [
       [0,'The user signs in through Supabase.',1,'M156 150V276',undefined,['Sign in',197,218]],
-      [0,'The dashboard sends the token and run selection.',2,'M268 88H448',undefined,['Start',333,74]],
+      [0,'The dashboard sends the token and quiz selection.',2,'M268 88H448',undefined,['Start',333,74]],
       [2,'FastAPI creates the run and reserves credits.',5,'M560 150V265',undefined,['Reserve credits',623,218]],
       [2,'The API stores the encrypted settings.',6,'M475 150V208H365V530H460',undefined,['Settings',328,418]],
       [2,'FastAPI queues the preparation phase.',3,'M672 106H848','async',['Queue phase',760,91]],
       [2,'The dashboard receives the run ID and can poll for progress.',0,'M448 129H268',undefined,['Run ID',345,152]],
     ]],
-    ['Process a run', 'Cloud Tasks sends an authenticated request to the worker. The worker settles the run charge just before the first attempt and saves the results LMS returns.', [
+    ['Process a run', 'Cloud Tasks sends an authenticated request to the worker. The worker settles each quiz charge just before the first attempt and saves the available results.', [
       [3,'Cloud Tasks dispatches the phase.',4,'M936 150V276','async',['Signed HTTP',879,218]],
       [6,'The worker loads the settings and any saved attempt.',4,'M660 530H767V347H848',undefined,['Context',823,488]],
-      [4,'The worker settles the charge for this run.',5,'M848 301H660',undefined,['Charge',771,287]],
-      [4,'Playwright opens the attempt in LMS.',7,'M960 364V486',undefined,['Browser',1009,447]],
+      [4,'The worker settles the charge for this quiz.',5,'M848 301H660',undefined,['Charge',771,287]],
+      [4,'Playwright opens the attempt in the LMS.',7,'M960 364V486',undefined,['Browser',1009,447]],
       [4,'The worker records progress and the available results.',5,'M848 338H660',undefined,['Results',692,361]],
     ]],
     ['Trace an error', 'A request ID connects an API error in Sentry to the server logs. Queue and worker timestamps show how long the task waited before it started.', [
@@ -60,7 +68,7 @@ const overview: System = {
 
 const review: System = {
   id: 'selectory-review', name: 'Manual review', height: 646,
-  summary: 'With manual confirmation on, the user reviews the prepared attempt in LMS and approves submission in Selectory. The first browser closes during the wait. A different worker can finish the run.',
+  summary: 'With manual confirmation on, the user reviews the prepared attempt in the LMS and approves submission in Selectory. The first browser closes during the wait. A different worker can finish the run.',
   zones: [
     ['Preparation', 10, 24, 300, 166],
     ['Submission', 810, 24, 300, 166],
@@ -68,9 +76,9 @@ const review: System = {
   ],
   nodes: [
     ['Phase one', 'Prepare the attempt', 'worker', 160, 110,
-      'Playwright opens LMS, reads the questions and fills the answers. After the worker saves the attempt context and marks the run ready for review, the browser process exits.'],
+      'Playwright opens the LMS, reads the questions and fills the answers. After the worker saves the attempt context and marks the run ready for review, the browser process exits.'],
     ['LMS', 'Attempt summary', 'screen', 560, 110,
-      'The user checks the prepared answers here. Selectory waits for confirmation before it asks LMS to submit the attempt.'],
+      'The user checks the prepared answers here. Selectory waits for confirmation before it asks the LMS to submit the attempt.'],
     ['Phase two', 'Resume and submit', 'worker', 960, 110,
       'The second worker restores the settings and attempt context from Redis. It opens the same attempt, submits it and reads the available review.'],
     ['Upstash Redis', 'Attempt context', 'db', 160, 326,
@@ -79,7 +87,7 @@ const review: System = {
       'The dashboard polls FastAPI for the run status. Polling lets the user refresh the page, but a change can take until the next request to appear.'],
     ['Postgres', 'Status and results', 'db', 960, 326,
       'Postgres records when a run awaits submission and when it finishes. The run history can outlast the temporary Redis data.'],
-    ['Review expired', 'History remains', 'logs', 160, 538,
+    ['Review expired', 'History remains', 'outcome', 160, 538,
       'The run record still exists, but it does not contain the temporary context needed to resume the LMS attempt.'],
     ['FastAPI', 'Confirmation check', 'api', 560, 538,
       'When the user confirms, FastAPI checks that the saved attempt still exists before sending a submission task to the queue.'],
@@ -97,12 +105,12 @@ const review: System = {
       [7,'The API looks up the run in Postgres.',5,'M672 505H735V326H860',undefined,['Run ID',794,313]],
       [7,'FastAPI returns the status to the dashboard.',4,'M519 494V370',undefined,['Status',478,402]],
     ]],
-    ['Review and confirm', 'The user checks the attempt in LMS and confirms in Selectory. FastAPI checks Redis before it queues the second phase.', [
+    ['Review and confirm', 'The user checks the attempt in the LMS and confirms in Selectory. FastAPI checks Redis before it queues the second phase.', [
       [4,'The dashboard sends the confirmation.',7,'M560 370V494',undefined,['Confirm',599,440]],
       [7,'The API checks the saved attempt.',3,'M486 494V430H160V381',undefined,['Check context',284,417]],
       [7,'FastAPI queues submission while the context is available.',8,'M672 538H848','async',['Submit request',760,526]],
     ]],
-    ['Submit and finish', 'A worker restores the attempt, submits it in LMS and saves the results. Selectory releases any unused credit reservation when the run ends.', [
+    ['Submit and finish', 'A worker restores the attempt, submits it in the LMS and saves the results. Selectory releases any unused credit reservation when the run ends.', [
       [8,'Cloud Tasks dispatches the second phase.',2,'M1045 494V468H1081V173H1020V154','async',['Dispatch',1032,436]],
       [3,'Redis supplies the saved settings and attempt context.',2,'M236 276V252H790V110H848',undefined,['Restore context',599,268]],
       [2,'The worker submits the same attempt and reads the review.',1,'M848 86H672',undefined,['Submit',740,72]],
@@ -112,92 +120,6 @@ const review: System = {
       [4,'The dashboard sends the confirmation.',7,'M560 370V494',undefined,['Confirm',599,440]],
       [7,'FastAPI checks whether the attempt is still available.',3,'M486 494V430H160V381',undefined,['Check context',284,417]],
       [3,'The temporary data has expired. Run history alone cannot restore the attempt.',6,'M98 378V494','optional',['Expired',54,449]],
-    ], 'recovery'],
-  ],
-};
-
-const pipeline: System = {
-  id: 'selectory-ai', name: 'AI pipeline', height: 838,
-  summary: 'The worker reuses verified answers before it asks a model. It keeps each question\'s original position so it can combine stored answers, predictions and user corrections in LMS order.',
-  zones: [
-    ['History', 6, 181, 546, 388],
-    ['Courses', 6, 610, 546, 205],
-    ['Models', 568, 382, 546, 433],
-  ],
-  nodes: [
-    ['Playwright', 'Extraction', 'screen', 420, 476,
-      'The browser reads the questions, choices and images. Each question keeps its original index through lookup, generation and validation.'],
-    ['Supabase', 'Postgres history', 'db', 140, 270,
-      'Postgres stores LMS review outcomes, confirmed image answers and previously rejected choices. It also tracks course document versions and passages.'],
-    ['Upstash Redis', 'Images and excerpts', 'db', 140, 476,
-      'Redis caches image answers by hash and passages by course and index version. Workers also share search budgets, model quotas and provider cooldowns here.'],
-    ['Answer lookup', 'Course history', 'search', 420, 270,
-      'The worker checks prior answers for this course. A verified answer can fill a question directly. Weaker matches supply hints, and the worker can exclude choices LMS previously rejected.'],
-    ['Upstash Vector', 'Course namespaces', 'db', 140, 714,
-      'Separate indexes within each course keep past questions apart from document passages. Both searches are off by default. In shadow mode, question matches go to evaluation. Automatic reuse requires a separate setting.'],
-    ['Course excerpts', 'Sources and citations', 'file', 420, 714,
-      'The index covers authorized PDFs, Word documents and slides. The retriever filters passages by relevance and can rerank them. It trims excerpts to fit the prompt and keeps the document title and page or slide number.'],
-    ['Prompt builder', 'Questions and hints', 'worker', 700, 476,
-      'The prompt includes unresolved questions, choices and useful history. A cited slide can help the model reason about a question. Its relevance score cannot verify an answer.'],
-    ['Provider pool', 'Limits and quotas', 'queue', 700, 714,
-      'The router checks image support, prompt size, quota and cooldowns before choosing a provider. Redis shares those limits across workers.'],
-    ['AI provider', 'Model prediction', 'ai', 980, 714,
-      'The pool can call Gemini, Groq, Workers AI, NVIDIA, OpenRouter, Kilo or OpenCode. The response still needs format checks and LMS feedback.'],
-    ['Validation', 'Index and format', 'check', 980, 476,
-      'The parser checks the original question indexes and the expected answer format. A prediction can pass both checks and still be wrong.'],
-    ['Answer merge', 'Original order', 'worker', 700, 270,
-      'User input takes priority, followed by LMS-verified answers, confirmed image answers and finally model predictions. The worker restores the original question order.'],
-    ['LMS', 'Attempt', 'screen', 980, 270,
-      'Playwright fills the attempt with the merged answers. With manual review on, the worker waits for confirmation before submission.'],
-    ['User corrections', 'Highest priority', 'screen', 700, 80,
-      'When a user supplies an answer, it takes precedence over a stored match or model prediction for that question.'],
-    ['Review reader', 'LMS feedback', 'logs', 140, 80,
-      'After submission the worker reads the feedback LMS makes available. It records the assessment separately from the original prediction.'],
-  ],
-  routes: [
-    ['Reuse answers', 'The worker checks course history and image hashes. A cache hit saves a database read. The original confirmation determines whether the answer qualifies for reuse.', [
-      [0,'Playwright keeps the original question indexes.',3,'M420 432V314',undefined,['Questions',470,375]],
-      [1,'Postgres supplies verified answers and rejected choices.',3,'M240 270H308',undefined,['History',274,256]],
-      [2,'Redis returns cached image matches.',3,'M212 426V363H338V314',undefined,['Image matches',275,349]],
-      [3,'The worker keeps trusted matches and their sources.',10,'M532 270H588',undefined,['Reuse',560,256]],
-    ]],
-    ['Similar questions', 'Optional semantic search can find earlier questions with different wording. In shadow mode the worker records candidates for evaluation without changing the answer. Automatic reuse requires a separate setting.', [
-      [3,'The worker searches past questions in a separate namespace for this course.',4,'M308 241H278V201H20V714H40','optional',['Past questions',204,196]],
-    ]],
-    ['Course materials', 'When course retrieval is on, the worker checks Redis first. On a cache miss it can search authorized documents within the daily budget. The prompt includes citations for relevant passages.', [
-      [3,'The worker passes unresolved questions and hints to the prompt builder.',6,'M492 314V354H700V432',undefined,['Unresolved',623,340]],
-      [2,'On a cache miss, the retriever checks the budget before searching this course.',4,'M140 531V659','optional',['Search',183,591]],
-      [4,'The retriever filters passages and can rerank the results.',5,'M240 714H308',undefined,['Hits',274,699]],
-      [5,'The prompt builder adds excerpts with source citations.',6,'M532 714H560V556H650V520','optional',['Citations',611,543]],
-    ]],
-    ['Cached excerpts', 'Redis can supply passages for the same course and index version. The worker keeps their citations and skips a new vector search.', [
-      [2,'The worker reuses cached passages for this course and index version.',5,'M218 525V589H420V670',undefined,['Cached passages',338,580]],
-      [5,'The worker adds the cited excerpts to the prompt.',6,'M532 714H560V556H650V520','optional',['Citations',611,543]],
-    ]],
-    ['Model response', 'Only unresolved questions need a model call. The router selects an eligible provider. The parser checks each answer before the worker merges it with the stored matches.', [
-      [6,'The router checks the prompt against provider limits.',7,'M700 520V670',undefined,['Prompt',741,600]],
-      [7,'The pool calls the selected model.',8,'M812 694H868',undefined,['Call',840,680]],
-      [8,'The parser checks the response against the requested indexes and formats.',9,'M980 670V520',undefined,['Response',1030,598]],
-      [9,'The worker assigns valid predictions to their original positions.',10,'M910 432V340H700V314',undefined,['Predictions',866,328]],
-    ]],
-    ['Merge and review', 'User corrections come first, then LMS-verified answers, confirmed image answers and model predictions. LMS feedback after submission informs future lookups.', [
-      [12,'The worker applies user corrections first.',10,'M700 124V226',undefined,['Overrides',751,177]],
-      [10,'Playwright fills the LMS attempt in display order.',11,'M812 270H868',undefined,['Fill',840,256]],
-      [11,'After submission the worker reads the available review.',13,'M980 226V12H140V36','async',['After submission',430,32]],
-      [13,'Postgres records which answers LMS accepted or rejected.',1,'M140 124V215',undefined,['Outcomes',193,158]],
-    ]],
-    ['Image cache miss', 'If Redis has no record for an image hash, the worker checks Postgres for a confirmed answer. A missing cache entry alone does not trigger a model call.', [
-      [0,'The worker looks up the image hash.',2,'M308 476H240',undefined,['Hash',274,461]],
-      [2,'The worker requests the missing image record from Postgres.',1,'M100 423V324','optional',['Miss',70,380]],
-      [1,'The lookup checks whether the image answer has confirmation.',3,'M240 270H308',undefined,['History',274,256]],
-    ], 'recovery'],
-    ['Search budget reached', 'If the daily budget runs out or retrieval fails, the worker can still build a prompt with the question, choices and available history.', [
-      [3,'The prompt builder uses the remaining context without course excerpts.',6,'M492 314V354H700V432',undefined,['Unresolved',623,340]],
-      [6,'Generation continues without a document search.',7,'M700 520V670',undefined,['Prompt',741,600]],
-    ], 'recovery'],
-    ['Provider rate limit', 'Workers share cooldowns through Redis. If a provider hits its limit, the router can try another eligible model while both time and retries remain.', [
-      [8,'The router checks the remaining time and retry budget.',7,'M868 735H812','optional',['Retry',840,758]],
-      [7,'The pool calls an eligible provider.',8,'M812 694H868',undefined,['Call',840,680]],
     ], 'recovery'],
   ],
 };
