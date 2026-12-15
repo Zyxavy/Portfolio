@@ -1,11 +1,14 @@
-﻿---
+---
 import '../styles/global.css';
 import { profile, records, capabilities, publicSector, now, involvement, education } from '../data/records';
 const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
-const groups = [
- {id:'records',title:'Selected work',items:records.filter(r=>r.featured)},
- {id:'archive',title:'More projects',items:records.filter(r=>!r.featured)}
-];
+import SystemDiagram from '../components/SystemDiagram.astro';
+import Project from '../components/Project.astro';
+const headline = ['betterpalo', 'selectory', 'eatseetira'];
+const featured = records.filter(r => r.featured);
+const stories = featured.filter(r => r.category).sort((a,b) => headline.indexOf(a.id) - headline.indexOf(b.id));
+const archive = records.filter(r => !r.featured);
+const project = (id: string) => records.find(r => r.id === id)!;
 ---
 <html lang="en">
 <head>
@@ -19,121 +22,151 @@ const groups = [
 <a class="skip" href="#main">Skip to content</a>
 <header id="top">
 <a class="brand" href="#top"><img src={base+'favicon.svg'} width="36" height="36" alt=""/>{profile.handle}</a>
-<nav><a href="#records">Work</a><a href="#now">Now</a><a href="#capabilities">Skills</a><a href="#contact">Contact</a></nav>
+<nav><a href="#records">Work</a><a href="#engineering">Engineering</a><a href="#now">About</a><a href="#contact">Contact</a></nav>
 </header>
 <main id="main">
 <div class="hero">
-<div class="painting" aria-hidden="true">
-  <div class="meteor"><img src={base+'mars.webp'} alt="" fetchpriority="high"/></div>
-  <img class="mountains" src={base+'landscape.webp'} alt="" fetchpriority="high"/>
+  <div class="painting" aria-hidden="true">
+    <div class="meteor"><img src={base+'mars.webp'} alt="" fetchpriority="high"/></div>
+    <img class="mountains" src={base+'landscape.webp'} alt="" fetchpriority="high"/>
+  </div>
+  <script is:inline>
+    // Pause each layer until its pixels are ready, even on a cold connection.
+    for (const img of document.querySelectorAll('.painting img')) {
+      const layer = img.closest('.meteor') || img;
+      layer.classList.add('loading');
+      img.decode().catch(() => {}).finally(() => layer.classList.remove('loading'));
+    }
+  </script>
+  <div class="intro">
+    <div class="meta">Full-stack developer · Palo, Leyte</div>
+    <h1>{profile.name.split(' ').slice(0,-1).join(' ')}<br/><em>{profile.name.split(' ').at(-1)}</em></h1>
+    <p>{profile.intro}</p>
+    <a class="primary" href="#records">Explore my work　↓</a>
+  </div>
 </div>
-<div class="intro">
-<h1><span>{profile.name.split(' ').slice(0,-1).join(' ')}</span> <em>{profile.name.split(' ').at(-1)}</em></h1>
-<p>{profile.positioning.split(' ').map((word,i)=><Fragment><span style={`--word:${i}`}>{word}</span>{' '}</Fragment>)}</p>
-<div class="actions">
-<a class="primary" href="#records">View work　↓</a>
-<a href={profile.github}>GitHub ↗</a>
-<a href={profile.linkedin}>LinkedIn ↗</a>
-</div>
-</div>
-</div>
-{groups.map(({id,title,items})=>(
-<section class="split projects" id={id}>
-{id === 'archive' ? (
-  <Fragment>
-    <h2>{title}</h2>
-    <nav class="orbit" aria-label="More projects by number">
+<section id="records">
+  <h2>Selected work <span class="planet" aria-hidden="true"></span></h2>
+  {stories.map((r,i) => (
+    <Project project={r} number={String(i+1).padStart(2,'0')} />
+  ))}
+  <div class="pair">
+    {featured.filter(r => !r.category).map(r =>
+      <Project project={r} number={r.no.slice(1)} />)}
+  </div>
+</section>
+<section id="engineering">
+  <SystemDiagram />
+  <details id="capabilities" class="skills">
+    <summary>Skills &amp; project evidence</summary>
+    <div>{capabilities.map((item,i)=><article>
+      <span aria-hidden="true" class="skill-world" style={`background-image:url("${base}skills.webp");background-position:${i%3*50}% ${Math.floor(i/3)*50}%`}></span>
+      <h3>{item.area}</h3><p>{item.line}</p>
+      <div class="links">{item.evidence.map(key=><a href={'#record-'+key}>{project(key).name}</a>)}</div>
+    </article>)}</div>
+  </details>
+</section>
+<section id="archive">
+  <h2>Other explorations</h2>
+  <div class="split">
+    <nav class="orbit" aria-label="Explore the project archive">
       <span class="saturn" aria-hidden="true"></span>
-      {items.map((r,i)=>(
-        <a class="moon" href={'#record-'+r.id} aria-label={r.no+' '+r.name}
-          style={`--phase:${100*i/items.length}%`}>
-          {r.no}
-        </a>
-      ))}
+      {archive.map((r,i) => <a class="moon" href={'#record-'+r.id} aria-label={r.name}
+        style={`--phase:${100*i/archive.length}%`}>{r.no}</a>)}
     </nav>
-  </Fragment>
-) : <h2>{title}<span class="planet" aria-hidden="true"></span></h2>}
-<div class="project-list" aria-live={id==='archive' ? 'polite' : undefined}>
-{id==='archive' && <p class="hint">Choose a moon to explore a project.</p>}
-{items.map(r=>(
-<details id={'record-'+r.id}>
-<summary><small>{r.no}</small><div><h3>{r.name}</h3><p>{r.summary}</p></div><small>{r.status}</small></summary>
-<div class="description">
-<p>{[r.role,r.period].filter(Boolean).join(' · ')}</p>
-<ul>{r.points.map(point=><li>{point}</li>)}</ul>
-<p>{r.stack.join(' · ')}</p>
-<div class="links">{r.links.map(link=><a href={link.href}>{link.label} ↗</a>)}</div>
-</div>
-</details>
-))}</div>
+    <div class="index">
+      {archive.map(r => <details id={'record-'+r.id}>
+        <summary><span class="meta">{r.no}</span>{r.name}</summary>
+        <p>{r.summary}</p>
+        <dl class="notes">
+          {r.points.map(([title, body]) => <div><dt>{title}</dt><dd>{body}</dd></div>)}
+        </dl>
+        <p class="stack">{[r.role,r.period,...r.stack].filter(Boolean).join(' · ')}</p>
+        <div class="links">{r.links.map(link=><a href={link.href}>{link.label} ↗</a>)}</div>
+      </details>)}
+    </div>
+  </div>
 </section>
-))}
-<section class="split" id="now"><h2>Now<span class="planet" aria-hidden="true"></span></h2>
-<div>{now.map(item=><article><h3><a href={item.href}>{item.title}</a></h3><p>{item.detail}</p></article>)}</div>
+<section id="now" class="split">
+  <div>
+    <h2>About me</h2>
+    <p class="lead">I’m Kent, a computer science student based in Palo, Leyte.</p>
+    <p>{education.title}<br/>{education.detail}</p>
+    <span class="planet" aria-hidden="true"></span>
+  </div>
+  <div>
+    <div class="meta">Currently working on</div>
+    {now.map(item=><article><h3><a href={item.href}>{item.title}</a></h3><p>{item.detail}</p></article>)}
+  </div>
 </section>
-{[{id:'capabilities',title:'Capabilities',items:capabilities},{id:'public-sector',title:'Public sector & community',items:publicSector}].map(({id,title,items})=>(
-<section class:list={['split', {skills:id==='capabilities'}]} id={id}>
-<h2>{title}{id==='public-sector' && <span class="crossing" aria-hidden="true"><span class="planet"></span></span>}</h2>
-<div>{items.map((item,i)=><article>
-{id==='capabilities' && <span aria-hidden="true" class="skill-world" style={`background-image:url("${base}skills.webp");background-position:${i%3*50}% ${Math.floor(i/3)*50}%`}></span>}
-<h3>{item.area}</h3><p>{item.line}</p>
-<div class="links">{item.evidence.map(key=><a href={'#record-'+key}>{records.find(r=>r.id===key)?.name}</a>)}</div>
-</article>)}</div>
-</section>
-))}
-<section class="split" id="involvement"><h2>Involvement
-<span class="eclipse" aria-hidden="true"></span></h2>
-<div>{involvement.map(item=><article><h3>{item.href ? <a href={item.href}>{item.title}</a> : item.title}</h3><p>{item.detail}</p></article>)}
-<article><h3>Education</h3><p>{education.title}. {education.detail}</p></article></div>
+<section id="public-sector">
+  <h2>Community <span class="planet" aria-hidden="true"></span></h2>
+  <div class="pair" id="involvement">
+    <div>{publicSector.map(item=><article>
+      <h3>{item.area}</h3><p>{item.line}</p>
+      <div class="links">{item.evidence.map(key=><a href={'#record-'+key}>{project(key).name}</a>)}</div>
+    </article>)}</div>
+    <div>{involvement.map(item=><article>
+      <h3>{item.href ? <a href={item.href}>{item.title}</a> : item.title}</h3><p>{item.detail}</p>
+    </article>)}</div>
+  </div>
 </section>
 </main>
 <footer id="contact">
-<h2>Contact</h2><a class="email" href={'mailto:'+profile.email}>{profile.email}</a>
+  <span class="eclipse" aria-hidden="true"></span>
+  <img class="seal" src={base+'favicon.svg'} width="52" height="52" alt=""/>
+  <h2>Let’s work together</h2>
+  <a class="email" href={'mailto:'+profile.email}>{profile.email}</a>
 <div class="links"><a href={profile.github}>GitHub ↗</a><a href={profile.linkedin}>LinkedIn ↗</a><a href="#top">Back to top ↑</a></div>
 <p>Updated <time datetime={profile.lastUpdated}>{profile.lastUpdated}</time></p>
 </footer>
 <script>
-const archive = document.querySelector<HTMLElement>('#archive')!;
-const moons = archive.querySelectorAll<HTMLAnchorElement>('.moon');
-function selectMoon(id: string) {
- for (const moon of moons) {
-  const selected = moon.hash === '#' + id;
-  if (selected) moon.setAttribute('aria-current', 'true');
-  else moon.removeAttribute('aria-current');
- }
- for (const panel of archive.querySelectorAll('details')) {
-  panel.classList.toggle('active', panel.id === id);
-  if (panel.id !== id) panel.open = false;
- }
-}
-for (const moon of moons) {
- const preview = () => selectMoon(moon.hash.slice(1));
- moon.addEventListener('pointerenter', e => {
-  if (e.pointerType === 'mouse') preview();
- });
- moon.addEventListener('focus', preview);
- moon.addEventListener('click', e => {
-  if (e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
-  e.preventDefault();
-  preview();
- });
-}
-archive.addEventListener('keydown', e => {
- if (e.key === 'Escape') {
-  archive.querySelector<HTMLAnchorElement>('[aria-current]')?.focus({preventScroll:true});
-  selectMoon('');
- }
-});
-function revealProject(){
- const project=document.getElementById(location.hash.slice(1));
- if(project instanceof HTMLDetailsElement){
-  if (archive.contains(project)) selectMoon(project.id);
-  project.open=true;
-  project.scrollIntoView();
- }
-}
-window.addEventListener('hashchange',revealProject);
-revealProject();
+  // Native toggles stay immediate for keyboard activation and incoming links.
+  for (const summary of document.querySelectorAll('summary')) {
+    summary.addEventListener('click', event => {
+      summary.parentElement?.classList.toggle('animate-toggle', event.detail > 0);
+    });
+  }
+  const moons = document.querySelectorAll<HTMLAnchorElement>('.moon');
+  const entries = document.querySelectorAll<HTMLDetailsElement>('.index details');
+  function highlight(id: string) {
+    for (const moon of moons) moon.classList.toggle('lit', moon.hash === '#' + id);
+    for (const entry of entries) entry.classList.toggle('lit', entry.id === id);
+  }
+  for (const item of [...moons, ...entries]) {
+    const select = () => highlight(item instanceof HTMLAnchorElement ? item.hash.slice(1) : item.id);
+    item.addEventListener('pointerenter', select);
+    item.addEventListener('focusin', select);
+  }
+  function revealProject() {
+    const target = document.getElementById(location.hash.slice(1));
+    if (!target) return;
+    const details = target instanceof HTMLDetailsElement ? target : target.querySelector('.copy details');
+    if (!(details instanceof HTMLDetailsElement)) return;
+    details.classList.remove('animate-toggle');
+    details.open = true;
+    highlight(target.id);
+    target.scrollIntoView();
+  }
+  window.addEventListener('hashchange', revealProject);
+  document.querySelectorAll<HTMLAnchorElement>('a[href^="#record-"]').forEach(link => {
+    link.addEventListener('click', () => {
+      if (location.hash === link.hash) revealProject();
+    });
+  });
+  revealProject();
+
+  if ('IntersectionObserver' in window && matchMedia('(prefers-reduced-motion: no-preference)').matches) {
+    const observer = new IntersectionObserver(entries => {
+      for (const entry of entries) {
+        if (!entry.isIntersecting) continue;
+        const target = entry.target;
+        observer.unobserve(target);
+        target.classList.add('arrived');
+      }
+    }, { threshold: 0.15 });
+    document.querySelectorAll('figure, .seal').forEach(el => observer.observe(el));
+  }
 </script>
 </body>
 </html>

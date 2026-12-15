@@ -1,0 +1,238 @@
+---
+import { systems } from '../data/systems';
+
+const icons = {
+  screen: 'M2 3H22V17H2Z M12 17V21M7 21H17',
+  phone: 'M6 2H18V22H6Z M10 5H14M11 19H13',
+  api: 'M12 1L22 7V17L12 23L2 17V7Z M9 9L6 12L9 15 M15 9L18 12L15 15M13 8L11 16',
+  queue: 'M3 4H16V8H3Z M3 12H16V16H3Z M3 20H16 M19 6H22V14H19',
+  worker: 'M10 2H14L15 5L18 4L21 7L19 10L22 11V14L19 15L20 18L17 21L14 19L13 22H10L9 19L6 20L3 17L5 14L2 13V10L5 9L4 6L7 3L10 5Z M16 12A4 4 0 1 1 8 12A4 4 0 1 1 16 12',
+  ai: 'M10 3Q11 12 19 13Q11 14 10 22Q9 14 1 13Q9 12 10 3Z M19 2V8M16 5H22',
+  logs: 'M3 3V21H22M7 16V11M12 16V5M17 16V9M22 16V3',
+  file: 'M5 2H14L20 8V22H5Z M14 2V8H20M9 12H16M9 16H16',
+  check: 'M12 2L21 5V11Q21 18 12 22Q3 18 3 11V5Z M8 11L11 14L16 9',
+  search: 'M16 16L22 22 M18 10A8 8 0 1 1 2 10A8 8 0 1 1 18 10',
+  audio: 'M2 10V14M6 6V18M10 2V22M14 8V16M18 4V20M22 10V14',
+  cloud: 'M6 19A5 5 0 0 1 5 9A7 7 0 0 1 19 10A4.5 4.5 0 0 1 18 19Z',
+  db: 'M3 6A9 4 0 1 0 21 6A9 4 0 1 0 3 6M3 6V18C3 23 21 23 21 18V6M3 12C3 17 21 17 21 12',
+};
+---
+<div class="systems">
+  <h2>System Designs</h2>
+  <nav aria-label="System designs" class="switcher">
+    {systems.map(s => <a href={'#design-' + s.id}>{s.name}</a>)}
+  </nav>
+  {systems.map(s => (
+    <article id={'design-' + s.id} class="blueprint">
+      <h3>{s.name}</h3>
+      <div class="routes" role="group" aria-label={'Highlight a path in ' + s.name} hidden>
+        {['Overview', ...s.routes.map(([name]) => name)].map((label,i) =>
+          <button type="button" aria-pressed={i === 0}>{label}</button>)}
+      </div>
+      <p class="description" aria-live="polite">{s.summary}</p>
+      <button class="zoom" type="button" aria-pressed="false" hidden>Enlarge diagram</button>
+      <div class="drawing" role="region" aria-label={s.name + ' system diagram'}>
+        <svg viewBox={`-10 0 1140 ${s.height}`} aria-hidden="true">
+          <defs>
+            <marker id={s.id+'-tip'} viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+              <path d="M0 0L10 5L0 10Z" fill="var(--red)"/>
+            </marker>
+          </defs>
+          {s.zones.map(([label,x,y,w,h]) => <g class="zone">
+            <rect x={x} y={y} width={w} height={h} rx="17"/>
+            <text x={x+20} y={y+5}>{label}</text>
+          </g>)}
+          {s.routes.map(([,,links],i) => <g class="edges" data-route={i+1}>
+            {links.map(([,,,d,kind],j) => <>
+              <path class={kind} d={d} marker-end={`url(#${s.id}-tip)`}/>
+              <path class="pulse" d={d} pathLength="1" style={`animation-delay:${j*360}ms`}/>
+            </>)}
+          </g>)}
+          {s.nodes.map(([label,sub,shape,x,y],n) => (
+            <g transform={`translate(${x} ${y})`} class={'node '+shape}
+              data-node={s.routes.flatMap(([,,links],i) => links.some(([a,,b]) => a===n || b===n) ? [i+1] : []).join(' ')}>
+              {shape==='db' ? <>
+                <path class="box" d="M-100 -40V40C-100 60 100 60 100 40V-40Z"/>
+                <ellipse class="box" cy="-40" rx="100" ry="15"/>
+              </> : <>
+                <rect class="box" x="-112" y="-44" width="224" height="88" rx="10"/>
+                <path class="glyph" d={icons[shape]} transform="translate(-96 -16) scale(1.33)"/>
+              </>}
+              <g text-anchor={shape==='db'?'middle':'start'} transform={shape==='db'?'translate(0 10)':'translate(-50 0)'}>
+                <text y="-4">{label}</text>
+                <text class="sub" y="19">{sub}</text>
+              </g>
+            </g>
+          ))}
+        </svg>
+        <div class="key">
+          <span>Direct flow</span>
+          {s.routes.some(([,,edges]) => edges.some(edge=>edge[4]==='async')) && <span class="async">Asynchronous</span>}
+          {s.id==='selectory' && <span class="optional">Optional</span>}
+          {s.nodes.some(node => node[2] === 'db') && <span class="store">Datastore</span>}
+          <span class="boundary">System boundary</span>
+        </div>
+      </div>
+      <div class="paths">
+        {s.routes.map(([name,description,links],i) => <div data-step={i+1}>
+          <h4>{name}</h4>
+          <p>{description}</p>
+          <ul>{links.map(([a,action,b,,kind]) =>
+            <li><svg viewBox="0 0 24 24" aria-hidden="true"><path class="glyph" d={icons[s.nodes[a][2]]}/></svg>
+              <div><strong>{s.nodes[a][0]} → {s.nodes[b][0]}</strong>
+                <span>{action}{kind === 'async' ? ' · async' : kind === 'optional' ? ' · optional' : ''}</span></div>
+            </li>)}</ul>
+        </div>)}
+      </div>
+      <a href={'#record-'+s.id}>Read {s.name} engineering notes ↑</a>
+    </article>
+  ))}
+</div>
+<script>
+  const root = document.querySelector<HTMLElement>('.systems')!;
+  const designs = [...root.querySelectorAll<HTMLElement>('.blueprint')];
+  const choices = root.querySelectorAll<HTMLAnchorElement>('.switcher a');
+  function selectDesign(scroll = true) {
+    const selected = designs.find(d => '#' + d.id === location.hash);
+    if (!selected && root.classList.contains('ready')) return;
+    const current = selected ?? designs[0];
+    for (const design of designs) design.hidden = design !== current;
+    for (const link of choices) {
+      if (link.hash === '#' + current.id) link.setAttribute('aria-current', 'true');
+      else link.removeAttribute('aria-current');
+    }
+    root.classList.add('ready');
+    if (selected && scroll) root.scrollIntoView();
+  }
+  for (const design of designs) {
+    const zoom = design.querySelector<HTMLButtonElement>('.zoom')!;
+    const drawing = design.querySelector<HTMLElement>('.drawing')!;
+    zoom.hidden = false;
+    zoom.addEventListener('click', () => {
+      const large = drawing.classList.toggle('large');
+      zoom.setAttribute('aria-pressed', String(large));
+      zoom.textContent = large ? 'Fit diagram to screen' : 'Enlarge diagram';
+      if (large) drawing.setAttribute('tabindex', '0');
+      else drawing.removeAttribute('tabindex');
+    });
+    const description = design.querySelector('.description')!;
+    const overview = description.textContent;
+    const controls = design.querySelector<HTMLElement>('.routes')!;
+    controls.hidden = false;
+    const buttons = controls.querySelectorAll('button');
+    buttons.forEach((button, i) => button.addEventListener('click', event => {
+      design.classList.toggle('motion', event.detail > 0);
+      buttons.forEach(item => item.setAttribute('aria-pressed', String(item === button)));
+      description.textContent = i ? design.querySelector(`[data-step="${i}"] p`)!.textContent : overview;
+      for (const edge of design.querySelectorAll<SVGGElement>('.edges')) {
+        edge.classList.toggle('selected', edge.dataset.route === String(i));
+        edge.classList.toggle('muted', i !== 0 && edge.dataset.route !== String(i));
+      }
+      for (const node of design.querySelectorAll<SVGGElement>('.node')) {
+        node.classList.toggle('muted', i !== 0 && !node.dataset.node!.split(' ').includes(String(i)));
+      }
+      for (const step of design.querySelectorAll<HTMLElement>('[data-step]')) {
+        step.hidden = i !== 0 && step.dataset.step !== String(i);
+      }
+    }));
+  }
+  for (const link of choices) {
+    link.addEventListener('click', event => {
+      if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+      event.preventDefault();
+      if (location.hash !== link.hash) history.pushState(null, '', link.hash);
+      selectDesign(false);
+    });
+  }
+  window.addEventListener('hashchange', () => selectDesign());
+  selectDesign();
+</script>
+<style>
+  .systems { scroll-margin-top: 24px; }
+  h2 { margin-bottom: .45em; }
+  .switcher, .routes:not([hidden]), .key { display:flex; flex-wrap:wrap; gap: 6px 28px; }
+  .switcher { border-block:var(--line); gap: 0 clamp(20px,5vw,80px); }
+  .switcher a {
+    padding: 16px 0;
+    font: clamp(21px,2.1vw,32px) Georgia,serif;
+    color: inherit;
+    text-decoration:none;
+    border-bottom: 2px solid transparent;
+  }
+  .switcher a[aria-current], .switcher a:hover { color: var(--red); border-color: currentColor; }
+  .routes { margin-top: 16px; }
+  .routes button { font-size: .98rem; color: var(--ink); border-color: transparent; }
+  .routes button[aria-pressed=true] { color: var(--red); border-color: currentColor; }
+  .routes button[aria-pressed=true]::after { transform:none; }
+  .routes button[aria-pressed=false]:not(:hover)::after { opacity:0; }
+  .description { max-width: 86ch; margin: 16px 0 24px; min-height: 4.8em; }
+  .drawing {
+    background: radial-gradient(#60442830 .8px, transparent 1px) center / 18px 18px;
+    padding: 14px 0;
+    border-block: var(--line);
+    margin-bottom: 18px;
+  }
+  .drawing svg { display:block; width:100%; }
+  .zoom { display:none; }
+  .zone rect { fill:#78552a06; stroke:#695138; stroke-width:1.3; stroke-dasharray:6 5; }
+  .zone text {
+    fill:#5d4734; font:500 14px 'Martian Mono Variable',monospace;
+    paint-order:stroke; stroke:#faecd7; stroke-width:9; stroke-linejoin:round;
+  }
+  .node { color:#2d4e58; }
+  .node.db { color:#36593c; }
+  .worker,.ai,.audio { color:#65426c; }
+  .logs,.check,.queue { color:var(--red); }
+  .box { fill:#fcf1df; stroke:currentColor; stroke-width:1.7; }
+  .glyph { stroke:currentColor; fill:none; stroke-width:1.6; stroke-linecap:round; stroke-linejoin:round; }
+  .node text { font: 640 18px 'Archivo Variable', sans-serif; fill:var(--ink); }
+  .node .sub { font-size:14px; font-weight:420; }
+  .edges path { fill:none; stroke:var(--red); stroke-width:1.8; stroke-linejoin:round; }
+  .edges .async { stroke-dasharray:7 4; }
+  .edges .optional { stroke-dasharray:2 4; }
+  .edges.muted { opacity:.14; }
+  .node.muted { opacity:.53; }
+  .edges .pulse { display:none; }
+  .key { justify-content:center; padding: 12px; font-size:.91rem; }
+  .key span { display:flex; gap:9px; align-items:center; }
+  .key span::before { content:''; width:28px; border-top:2px solid var(--red); }
+  .key .async::before { border-top-style:dashed; }
+  .key .optional::before { border-top-style:dotted; }
+  .key .boundary::before { height:16px; border:1px dashed #695138; border-radius:4px; }
+  .key .store::before { width:17px; height:18px; border:1.5px solid #36593c; border-radius:50% / 22%; }
+  .paths { margin-bottom:24px; }
+  .paths ul { list-style:none; padding:0; }
+  .paths li { display:flex; align-items:center; gap:14px; border-left:1px solid #69442b66; padding:10px 0 10px 16px; margin:0; }
+  .paths svg { width:28px; flex:none; color:var(--red); }
+  .paths span { display:block; font-size:.9rem; }
+  h4 { margin:24px 0 8px; font: 24px Georgia,serif; color:var(--red); }
+  .ready h3, .ready .paths p {
+    position:absolute; height:1px; width:1px; overflow:hidden; clip-path:inset(50%);
+  }
+  @media (min-width: 961px) {
+    .ready .paths { position:absolute; height:1px; width:1px; overflow:hidden; clip-path:inset(50%); }
+  }
+  @media (max-width:960px) {
+    .zoom:not([hidden]) { display:inline-block; margin-bottom:14px; font-size:.94rem; }
+    .drawing.large { overflow-x:auto; }
+    .drawing.large svg { min-width:980px; }
+    .key { justify-content:flex-start; padding:8px 0; gap:6px 16px; font-size:.8rem; }
+    .description { min-height:0; }
+    .routes:not([hidden]) { gap:0 18px; }
+  }
+  @media (max-width:600px) {
+    .switcher { display:grid; grid-template-columns:1fr 1fr; }
+    .switcher a { padding-block:10px; }
+  }
+  @keyframes travel {
+    from { stroke-dashoffset:.1; opacity:1; }
+    to { stroke-dashoffset:-1; opacity:1; }
+  }
+  @media (prefers-reduced-motion:no-preference) {
+    .motion .node, .motion .edges { transition:opacity 170ms ease; }
+    .motion .edges.selected .pulse {
+      display:block; stroke-width:6; stroke-dasharray:.1 1.2; stroke-linecap:round;
+      opacity:0; animation:travel 360ms linear;
+    }
+  }
+</style>

@@ -17,7 +17,7 @@ pnpm astro check    # type-check Astro and TypeScript files
 
 ## Editing content
 
-All text, records, and links live in `src/data/records.ts`. The page, styles, and components read from that file. Internal links and asset paths must use `import.meta.env.BASE_URL`, because the site is served under `/Portfolio/`.
+Project facts, records, and links live in `src/data/records.ts`. Diagram nodes, boundaries and connections live in `src/data/systems.ts`. Each connection supplies a text description for narrow screens. Use the same project ID for the record and diagram. Internal links and asset paths must use `import.meta.env.BASE_URL`, because the site is served under `/Portfolio/`.
 
 ## Deployment
 
@@ -29,4 +29,4 @@ In the repository settings, set **Pages > Source** to **GitHub Actions**.
 
 See [PRODUCT.md](PRODUCT.md) for the audience and [DESIGN.md](DESIGN.md) for typography, artwork and responsive behavior. The homepage lives in `src/pages/index.astro` and shared styles in `src/styles/global.css`. The generated landscape and its matching paper tile are local WebP files in `public/`.
 
-Set `featured` to move a project between Selected work and More projects. Keep IDs stable so links such as `#record-betterpalo` continue to open the matching project. After edits, check those links and the mobile layout in preview.
+Set `featured` to move a project between Selected work and Other explorations. Keep IDs stable so links such as `#record-betterpalo` continue to open the matching project. After edits, check those links and the mobile layout in preview.

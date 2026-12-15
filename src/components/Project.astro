@@ -1,0 +1,41 @@
+---
+import type { Record } from '../data/records';
+
+interface Props {
+  project: Record;
+  number?: string;
+}
+const { project: r, number = r.no } = Astro.props;
+const {category, insight} = r;
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const screenshot = r.id === 'betterpalo' || r.id === 'selectory';
+---
+<article id={'record-' + r.id} class:list={['project', { feature: category }]}>
+  <div class="copy">
+    <div class="meta">{number} / {category || r.period} · {r.status}</div>
+    <h3>{r.id === 'eatseetira' ? 'EatSeeTira' : r.name}</h3>
+    {r.role && <p class="role">{r.role} · {r.period}</p>}
+    <p>{r.summary}</p>
+    {insight && <p class="insight">{insight}</p>}
+    <div class="links">
+      {r.links.map(link => <a href={link.href}>{link.label} ↗</a>)}
+    </div>
+    <details>
+      <summary>Engineering notes</summary>
+      <dl class="notes">
+        {r.points.map(([decision, explanation]) => (
+          <div><dt>{decision}</dt><dd>{explanation}</dd></div>
+        ))}
+      </dl>
+      {r.evidence && <a href={r.evidence.href}>{r.evidence.label} ↗</a>}
+      {r.id !== 'paragon' && <a class="design-link" href={'#design-' + r.id}>View system design ↓</a>}
+      <p class="stack">{r.stack.join(' · ')}</p>
+    </details>
+  </div>
+  {screenshot && <figure>
+    <a href={r.links[0].href}>
+      <img loading="lazy" width="1280" height="860" src={base + r.id + '.jpg'} alt={'Visit ' + r.name + ' homepage'} />
+    </a>
+    <figcaption>{r.id === 'betterpalo' ? 'Public service search' : 'Product landing page'} · {r.name}</figcaption>
+  </figure>}
+</article>
