@@ -249,36 +249,7 @@ section h2 {
   background: var(--celestial) left center / 200% 100%;
   aspect-ratio: 1;
 }
-/* Ink washes extend to the paper edges. */
-footer { position: relative; }
-footer::before {
-  content: "";
-  position: absolute;
-  inset: auto calc(-1 * var(--margin)) 0;
-  pointer-events: none;
-  background: var(--lake) center bottom / 100% auto no-repeat;
-  background-color: #f9ead3;
-  background-blend-mode: multiply;
-  aspect-ratio: 3;
-  z-index: -1;
-}
-footer {
-  padding-bottom: clamp(120px, 21vw, 400px);
-}
-footer::before {
-  scale: -1 1;
-  mask-image: linear-gradient(transparent, black 52%);
-}
-@media (max-width: 600px) {
-  footer::before {
-    background-size: auto 100%;
-    aspect-ratio: 2.2;
-  }
-  footer::before {
-    background-position: left bottom;
-  }
-}
-
+footer { padding-bottom: 0; position: relative; }
 .meta, small, figcaption {
   font: 500 clamp(.75rem, .84vw, .875rem)/1.75 "Martian Mono Variable", monospace;
   color: var(--red);

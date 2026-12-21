@@ -6,6 +6,7 @@ import { profile, records, capabilities, now, education } from '../data/records'
 const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
 import SystemDiagram from '../components/SystemDiagram.astro';
 import Community from '../components/Community.astro';
+import Signature from '../components/Signature.astro';
 import Chapter from '../components/Chapter.astro';
 import Project from '../components/Project.astro';
 const headline = ['betterpalo', 'selectory', 'eatseetira'];
@@ -192,6 +193,7 @@ const project = (id: string) => records.find(r => r.id === id)!;
   <span class="copy-status" role="status"></span>
 <div class="links"><a href={profile.github}>GitHub ↗</a><a href={profile.linkedin}>LinkedIn ↗</a><a href="#top">Back to top ↑</a></div>
 <p>Updated <time datetime={profile.lastUpdated}>{profile.lastUpdated}</time></p>
+  <Signature projects={[...stories, ...featured.filter(r => !r.category)]} />
 </footer>
 <script>
   import '../components/navigation';

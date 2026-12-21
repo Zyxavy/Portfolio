@@ -1,0 +1,122 @@
+---
+import { profile, type Record } from '../data/records';
+
+interface Props { projects: Record[] }
+const { projects } = Astro.props;
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+---
+<div class="signature">
+  <div class="shore" aria-hidden="true"></div>
+  <nav aria-label={profile.handle + ' featured projects'}>
+    {[...profile.handle.toUpperCase()].map((letter, i) => {
+      const project = projects[i];
+      const name = project.shortName ?? project.name;
+      const extension = ['betterpalo', 'selectory'].includes(project.id) ? '.jpg' : '.webp';
+      return (
+        <a href={'#record-' + project.id} aria-label={name} style={'--step:' + i}>
+          <span class="rise" aria-hidden="true"><span class="letter">{letter}</span></span>
+          <span class="print" aria-hidden="true">
+            <img src={base + project.id + extension} alt="" loading="lazy" width="300" height="200"/>
+            {name} ↗
+          </span>
+        </a>
+      );
+    })}
+  </nav>
+</div>
+
+<style>
+  .signature {
+    clear: both;
+    position: relative;
+    margin-inline: calc(-1 * var(--margin));
+    padding: clamp(64px, 8vw, 120px) var(--margin) clamp(84px, 13vw, 240px);
+    view-timeline-name: --signature;
+  }
+  .shore {
+    position: absolute;
+    inset: 0;
+    overflow: clip;
+    pointer-events: none;
+    mask-image: linear-gradient(transparent, black 75%);
+  }
+  .shore::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: #f9ead3 var(--lake) center bottom / cover no-repeat;
+    background-blend-mode: multiply;
+    scale: -1 1;
+  }
+  nav {
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 0;
+  }
+  a {
+    position: relative;
+    text-align: center;
+    text-decoration: none;
+    font: min(17vw, 250px)/.9 Georgia, serif;
+    color: var(--ink);
+  }
+  .rise, .letter { display: block; transform-origin: center 84%; }
+  .print {
+    position: absolute;
+    z-index: 1;
+    width: clamp(138px, 17vw, 244px);
+    bottom: 95%;
+    left: 50%;
+    translate: -50% 0;
+    padding: 7px;
+    font: 500 .875rem/1.6 "Archivo Variable", sans-serif;
+    color: var(--ink);
+    background: #faf0df var(--paper);
+    box-shadow: 0 6px 20px #27160929;
+    pointer-events: none;
+    opacity: 0;
+  }
+  img { display: block; width: 100%; height: auto; margin-bottom: 4px; }
+  a:first-child .print { left: 0; translate: 0; }
+  a:last-child .print { left: auto; right: 0; translate: 0; }
+  a:focus-visible .print { opacity: 1; transition: none; }
+  a:focus-visible { color: var(--red); }
+  @media (hover: hover) and (pointer: fine) {
+    a:hover .print { opacity: 1; }
+    a:hover { color: var(--red); }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: view()) {
+      .shore::before {
+        animation-name: uncover;
+        animation-timing-function: linear;
+        animation-fill-mode: both;
+        animation-timeline: --signature;
+        animation-range: entry 0% entry 100%;
+      }
+      .rise {
+        animation-name: climb;
+        animation-timing-function: linear;
+        animation-fill-mode: both;
+        animation-timeline: --signature;
+        animation-range: entry calc(5% + var(--step) * 7%) entry calc(58% + var(--step) * 7%);
+      }
+      nav:focus-within .rise { animation: none; }
+    }
+    @media (hover: hover) and (pointer: fine) {
+      .letter, .print { transition: transform 200ms var(--ease-out), opacity 150ms ease-out; }
+      a:hover .letter { transform: scaleY(1.24); }
+      .print { transform: translateY(12px) rotate(-4deg); }
+      a:hover .print { transform: translateY(-12%) rotate(3deg); }
+    }
+  }
+  @keyframes uncover {
+    from { transform: translateY(-14%); clip-path: inset(0 0 65%); }
+    to { transform: translateY(0); clip-path: inset(0); }
+  }
+  @keyframes climb {
+    from { transform: translateY(38%) scaleY(.55); opacity: .25; }
+    to { transform: none; opacity: 1; }
+  }
+</style>
