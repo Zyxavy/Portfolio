@@ -9,6 +9,8 @@ import Community from '../components/Community.astro';
 import Signature from '../components/Signature.astro';
 import Chapter from '../components/Chapter.astro';
 import Project from '../components/Project.astro';
+const names = profile.name.split(' ');
+const surname = names.pop()!;
 const headline = ['betterpalo', 'selectory', 'eatseetira'];
 const featured = records.filter(r => r.featured);
 const stories = featured.filter(r => r.category).sort((a,b) => headline.indexOf(a.id) - headline.indexOf(b.id));
@@ -49,7 +51,10 @@ const project = (id: string) => records.find(r => r.id === id)!;
   </script>
   <div class="intro">
     <div class="meta">Full-stack developer · Palo, Leyte</div>
-    <h1>{profile.name.split(' ').slice(0,-1).join(' ')}<br/><em>{profile.name.split(' ').at(-1)}</em></h1>
+    <h1 aria-label={profile.name}>
+      {names.map((word, i) => <>{i > 0 && ' '}<span class="name-word">{[...word].map(letter => <span>{letter}</span>)}</span></>)}
+      <br/><em class="name-word">{[...surname].map(letter => <span>{letter}</span>)}</em>
+    </h1>
     <p>{profile.intro}</p>
     <a class="primary" href="#records">Explore my work　↓</a>
   </div>

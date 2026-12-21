@@ -662,3 +662,37 @@ footer .links { margin-top:8px; }
   .copy-status:not(:empty) { animation:ink-appear 180ms var(--ease-out); }
   @keyframes mist { from { opacity:.9; transform:translateX(12%); } to { opacity:0; transform:translateX(-20%); } }
 }
+
+.name-word { white-space: nowrap; }
+em.name-word { text-transform: uppercase; }
+@media (prefers-reduced-motion: no-preference) and (hover: hover) and (pointer: fine) {
+  .name-word > span {
+    display: inline-block;
+    transform-origin: center 84%;
+    transition: transform 240ms var(--ease-out);
+  }
+  em.name-word > span { transform-origin: center 16%; }
+  .name-word > span:hover { transform: scaleY(1.28); }
+  .name-word > span:has(+ span:hover),
+  .name-word > span:hover + span { transform: scaleY(1.1); }
+}
+
+/* Keep scroll movement independent of the two image entrance animations. */
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .hero { view-timeline-name: --hero; }
+    .painting, .meteor img {
+      animation-name: drift;
+      animation-timing-function: linear;
+      animation-fill-mode: both;
+      animation-timeline: --hero;
+      animation-range: exit 0% exit 100%;
+    }
+    .painting { --depth: 8%; }
+    .meteor img { --depth: 34%; }
+    @keyframes drift {
+      from { transform: translateY(0); }
+      to { transform: translateY(var(--depth)); }
+    }
+  }
+}
