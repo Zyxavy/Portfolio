@@ -1,5 +1,5 @@
 const header = document.querySelector('header')!;
-const toggle = header.querySelector('button')!;
+const toggle = header.querySelector<HTMLButtonElement>('button.menu')!;
 const links = [...header.querySelectorAll<HTMLAnchorElement>('nav a')];
 const sections = links.map(link => document.getElementById(link.hash.slice(1))!);
 

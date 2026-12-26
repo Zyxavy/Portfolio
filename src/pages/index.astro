@@ -2,6 +2,7 @@
 import '../styles/global.css';
 import '../styles/chapters.css';
 import '../styles/work.css';
+import '../styles/realm.css';
 import { profile, records, capabilities, now, education } from '../data/records';
 const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
 import SystemDiagram from '../components/SystemDiagram.astro';
@@ -34,6 +35,14 @@ const project = (id: string) => records.find(r => r.id === id)!;
 <a class="brand" href="#top"><img src={base+'favicon.svg'} width="48" height="48" alt=""/>{profile.handle}</a>
 <button class="menu" hidden type="button" aria-controls="primary-nav" aria-expanded="false">Menu</button>
 <nav id="primary-nav" aria-label="Main"><a href="#records">Work</a><a href="#engineering">Engineering</a><a href="#capabilities">Skills</a><a href="#archive">Archive</a><a href="#now">About</a><a href="#contact">Contact</a></nav>
+<button class="enter-realm-nav" type="button" hidden data-enter-realm data-mobile-label="3D Realm">
+  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <path d="M12 3c2.8 3.2 4.2 6.2 4.2 9.2a4.2 4.2 0 0 1-8.4 0C7.8 9.2 9.2 6.2 12 3Z"/>
+    <path d="M7.6 11.4C4.9 11.8 3.2 13.7 3.2 16a4.4 4.4 0 0 0 8.8.4"/>
+    <path d="M16.4 11.4c2.7.4 4.4 2.3 4.4 4.6a4.4 4.4 0 0 1-8.8.4"/>
+  </svg>
+  <span data-realm-label>Painting Realm</span>
+</button>
 </header>
 <main id="main">
 <div class="hero">
@@ -56,7 +65,17 @@ const project = (id: string) => records.find(r => r.id === id)!;
       <br/><em class="name-word">{[...surname].map(letter => <span>{letter}</span>)}</em>
     </h1>
     <p>{profile.intro}</p>
-    <a class="primary" href="#records">Explore my work　↓</a>
+    <div class="hero-actions">
+      <a class="primary" href="#records">Explore my work　↓</a>
+      <button class="enter-realm-hero" type="button" hidden data-enter-realm data-mobile-label="Enter 3D Realm (Lite)">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M12 3c2.8 3.2 4.2 6.2 4.2 9.2a4.2 4.2 0 0 1-8.4 0C7.8 9.2 9.2 6.2 12 3Z"/>
+          <path d="M7.6 11.4C4.9 11.8 3.2 13.7 3.2 16a4.4 4.4 0 0 0 8.8.4"/>
+          <path d="M16.4 11.4c2.7.4 4.4 2.3 4.4 4.6a4.4 4.4 0 0 1-8.8.4"/>
+        </svg>
+        <span data-realm-label>Enter Painting Realm</span>
+      </button>
+    </div>
   </div>
 </div>
 <section id="records">
@@ -200,9 +219,19 @@ const project = (id: string) => records.find(r => r.id === id)!;
 <p>Updated <time datetime={profile.lastUpdated}>{profile.lastUpdated}</time></p>
   <Signature projects={[...stories, ...featured.filter(r => !r.category)]} />
 </footer>
+<div id="painting-realm" class="painting-realm" hidden data-base={base}></div>
+<div id="ink-curtain" class="ink-curtain" data-phase="idle" aria-live="polite">
+  <div class="ink-curtain-seal">
+    <img src={base+'favicon.svg'} width="56" height="56" alt="" />
+    <p data-curtain-status>Unrolling the painting scroll</p>
+  </div>
+</div>
 <script>
   import '../components/navigation';
   import { showCase } from '../components/casebook';
+  import { initRealmEntry } from '../realm/mode';
+  const realmEl = document.getElementById('painting-realm');
+  if (realmEl) initRealmEntry(realmEl.dataset.base ?? '/Portfolio/');
   const copy = document.querySelector<HTMLButtonElement>('.copy-email')!;
   const email = document.querySelector<HTMLAnchorElement>('.email')!;
   const status = document.querySelector<HTMLElement>('.copy-status')!;

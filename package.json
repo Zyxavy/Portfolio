@@ -15,12 +15,14 @@
   "dependencies": {
     "@fontsource-variable/archivo": "5.3.0",
     "@fontsource-variable/martian-mono": "^5.3.0",
-    "astro": "^7.4.12"
+    "astro": "^7.4.12",
+    "three": "^0.188.0"
   },
   "description": "Static portfolio for Kent Andrew Parejas (Zyxavy).",
   "private": true,
   "devDependencies": {
     "@astrojs/check": "^0.9.12",
+    "@types/three": "^0.188.0",
     "typescript": "^6.0.3"
   }
 }
