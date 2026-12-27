@@ -178,6 +178,7 @@ export async function bootPaintingRealm(options: BootOptions): Promise<RealmSess
   hud = new RealmHud(host, {
     base,
     tier,
+    initialAudioEnabled: true,
     onExit: () => onExit(currentHash),
     onSelectRealm: (realm) => jumpToRealm(realm),
     onToggleAudio: () => sound.toggleAudio(),
@@ -202,6 +203,31 @@ export async function bootPaintingRealm(options: BootOptions): Promise<RealmSess
         cards.setFocused(true);
       }
     }
+  }
+
+  // Enable soundscape by default; if autoplay was gated on a direct ?mode=3d load,
+  // resume seamlessly on the first user gesture while sound remains enabled.
+  const audioStarted = sound.start(currentRealm, options.audioContext);
+  hud.syncAudio(audioStarted);
+
+  const unlockAudio = (event: Event) => {
+    if ((event.target as HTMLElement | null)?.closest('.realm-audio-btn')) return;
+    if (!sound.needsGestureUnlock()) {
+      detachUnlock();
+      return;
+    }
+    sound.resumeIfEnabled();
+    if (!sound.needsGestureUnlock()) detachUnlock();
+  };
+  const detachUnlock = () => {
+    window.removeEventListener('pointerdown', unlockAudio, true);
+    window.removeEventListener('keydown', unlockAudio, true);
+    window.removeEventListener('wheel', unlockAudio, true);
+  };
+  if (sound.needsGestureUnlock()) {
+    window.addEventListener('pointerdown', unlockAudio, true);
+    window.addEventListener('keydown', unlockAudio, true);
+    window.addEventListener('wheel', unlockAudio, true);
   }
 
   // Input & Raycasting handlers.
@@ -395,6 +421,7 @@ export async function bootPaintingRealm(options: BootOptions): Promise<RealmSess
     },
     destroy() {
       cancelAnimationFrame(rafId);
+      detachUnlock();
       rendererHost.canvas.removeEventListener('wheel', onWheel);
       rendererHost.canvas.removeEventListener('pointerdown', onPointerDown);
       window.removeEventListener('pointermove', onPointerMove);

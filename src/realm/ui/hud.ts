@@ -5,6 +5,7 @@ import type { RealmId } from '../scenes/types';
 export interface HudCallbacks {
   base: string;
   tier: Exclude<QualityTier, 'unsupported'>;
+  initialAudioEnabled?: boolean;
   onExit: () => void;
   onSelectRealm: (realm: RealmId) => void;
   onToggleAudio: () => boolean;
@@ -37,19 +38,13 @@ export class RealmHud {
     const rightGroup = document.createElement('div');
     rightGroup.className = 'realm-topbar-group';
 
-    if (cb.tier === 'mobile-lite') {
-      const badge = document.createElement('span');
-      badge.className = 'realm-tier-tag';
-      badge.textContent = 'Lite 3D';
-      rightGroup.appendChild(badge);
-    }
-
+    const initialAudio = cb.initialAudioEnabled ?? false;
     this.audioBtn = document.createElement('button');
     this.audioBtn.type = 'button';
     this.audioBtn.className = 'realm-audio-btn';
-    this.audioBtn.setAttribute('aria-pressed', 'false');
+    this.audioBtn.setAttribute('aria-pressed', String(initialAudio));
     this.audioBtn.setAttribute('aria-label', 'Toggle ambient Shuimo soundscape');
-    this.audioBtn.innerHTML = this.audioIcon(false);
+    this.audioBtn.innerHTML = this.audioIcon(initialAudio);
     rightGroup.appendChild(this.audioBtn);
 
     topBar.append(leftGroup, rightGroup);

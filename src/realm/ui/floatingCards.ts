@@ -355,7 +355,7 @@ export class FloatingCardLayer {
         <h2>${escapeHtml(profile.name)}</h2>
         <p class="realm-submeta">Painter’s Study · ${escapeHtml(moodLabels[this.inkMood])}</p>
         <p>${escapeHtml(profile.intro)}</p>
-        <p class="realm-hint-copy">Touch objects on the desk: unroll the scroll to enter the mountain peaks, tap the inkstone to shift ink wash density, stamp the red seal for bio links, or light the lotus vessel for sound.</p>
+        <p class="realm-hint-copy">Touch objects on the desk: unroll the scroll to enter the mountain peaks, tap the inkstone to shift ink wash density, stamp the red seal for bio links, or tap the lotus vessel to toggle sound.</p>
         <div class="realm-card-actions">
           <button type="button" class="realm-primary-btn" data-jump-realm="peaks">Step Into the Painting</button>
           <button type="button" class="realm-ghost-btn" data-jump-realm="work">Selected Work</button>

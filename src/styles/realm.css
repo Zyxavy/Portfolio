@@ -215,17 +215,6 @@ html.in-realm {
   color: var(--red);
 }
 
-.realm-tier-tag {
-  padding: 5px 10px;
-  border: 1px solid #57433544;
-  border-radius: 999px;
-  background: rgba(250, 240, 223, 0.84);
-  font: 500 0.72rem/1 "Martian Mono Variable", monospace;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-  color: #5b483a;
-}
-
 @media (hover: hover) and (pointer: fine) {
   .realm-exit-btn,
   .realm-audio-btn {

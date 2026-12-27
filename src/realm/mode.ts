@@ -13,6 +13,7 @@ export interface BootOptions {
   reducedMotion: boolean;
   initialHash: string;
   host: HTMLElement;
+  audioContext?: AudioContext;
   onExit: (lastHash?: string) => void;
   onContextLost: () => void;
 }
@@ -103,6 +104,20 @@ export function initRealmEntry(base: string) {
     host!.hidden = false;
     setPageInert(true);
 
+    // Unlock Web Audio synchronously within the click gesture so default sound plays on all browsers.
+    let audioContext: AudioContext | undefined;
+    if (trigger) {
+      try {
+        const AudioCtx = window.AudioContext || (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+        if (AudioCtx) {
+          audioContext = new AudioCtx();
+          if (audioContext.state === 'suspended') void audioContext.resume();
+        }
+      } catch {
+        audioContext = undefined;
+      }
+    }
+
     // Wait one paint frame so the ink-wash curtain appears smoothly before Three.js parses.
     await new Promise<void>(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve())));
 
@@ -114,6 +129,7 @@ export function initRealmEntry(base: string) {
         reducedMotion,
         initialHash: targetHash,
         host: host!,
+        audioContext,
         onExit: (lastHash) => exitRealm(lastHash),
         onContextLost: () => {
           exitRealm(undefined, 'Graphics context paused. Returned to Simple Mode.');
@@ -130,6 +146,7 @@ export function initRealmEntry(base: string) {
         if (state === 'realm') setCurtain('idle');
       }, reducedMotion ? 160 : 520);
     } catch (err) {
+      if (audioContext) void audioContext.close().catch(() => {});
       console.error('Failed to enter Painting Realm:', err);
       exitRealm(undefined, 'Could not initialize 3D graphics. Returned to Simple Mode.');
     }

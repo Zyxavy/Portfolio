@@ -17,6 +17,24 @@ export class ShuimoSoundscape implements SoundHooks {
     return this.enabled;
   }
 
+  needsGestureUnlock(): boolean {
+    return this.enabled && this.ctx !== null && this.ctx.state === 'suspended';
+  }
+
+  start(realm: RealmId = 'study', existingCtx?: AudioContext): boolean {
+    const ctx = this.ensureContext(existingCtx);
+    if (!ctx || !this.masterGain) return false;
+    if (ctx.state === 'suspended') {
+      void ctx.resume().catch(() => {});
+    }
+    const now = ctx.currentTime;
+    this.masterGain.gain.cancelScheduledValues(now);
+    this.masterGain.gain.setTargetAtTime(0.18, now, 0.35);
+    this.enabled = true;
+    this.setRealmMood(realm);
+    return true;
+  }
+
   toggleAudio(): boolean {
     if (!this.enabled) {
       this.enable();
@@ -26,13 +44,13 @@ export class ShuimoSoundscape implements SoundHooks {
     return this.enabled;
   }
 
-  private ensureContext(): AudioContext | null {
+  private ensureContext(existingCtx?: AudioContext): AudioContext | null {
     if (typeof window === 'undefined') return null;
     if (this.ctx) return this.ctx;
     const AudioCtx = window.AudioContext || (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
-    if (!AudioCtx) return null;
+    if (!existingCtx && !AudioCtx) return null;
 
-    const ctx = new AudioCtx();
+    const ctx = existingCtx ?? new AudioCtx!();
     const master = ctx.createGain();
     master.gain.value = 0.0001;
     master.connect(ctx.destination);
@@ -245,7 +263,7 @@ export class ShuimoSoundscape implements SoundHooks {
 
   resumeIfEnabled() {
     if (this.enabled && this.ctx && this.ctx.state === 'suspended') {
-      void this.ctx.resume();
+      void this.ctx.resume().catch(() => {});
     }
   }
 
